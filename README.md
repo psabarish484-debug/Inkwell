@@ -3,6 +3,8 @@
 A developer-first publishing platform built with **Python + Flask**. Write posts in Markdown with live server-rendered preview, keep private drafts, publish to a public feed, and talk it through in threaded comments — all wrapped in a dark, animated “living network” interface.
 
 > **Live demo account:** `demo` / `demo1234` (or `demo@nexlog.dev`). It owns published posts, a private draft and comments so you can try every feature immediately.
+>
+> **Live site:** [inkwell-pearl-two.vercel.app](https://inkwell-pearl-two.vercel.app) · **Source:** [github.com/psabarish484-debug/Inkwell](https://github.com/psabarish484-debug/Inkwell)
 
 ---
 
@@ -165,30 +167,33 @@ python -m pytest -q
 
 The repository ships with `wsgi.py` (which exports the Flask `app`) and `vercel.json`. Vercel's Flask runtime detects `wsgi.py` at the project root and runs the whole application — pages, static files and the JSON API — as one Python serverless function.
 
+The live deployment at [inkwell-pearl-two.vercel.app](https://inkwell-pearl-two.vercel.app) uses a **Neon Postgres** database provisioned from the Vercel Marketplace (free plan). The integration injects `DATABASE_URL` into Production and Preview automatically, and its environment variables are managed in the Vercel dashboard — no credentials live in this repository.
+
+To deploy your own copy:
+
 ```powershell
 npm install -g vercel          # or use npx vercel
 vercel login
-vercel link                   # create/link the project (framework preset: Other)
-vercel env add SECRET_KEY production
+vercel link --project inkwell  # create/link your project
+vercel integration accept-terms neon --yes
+vercel install neon --name inkwell-db --billing-plan free_v3 --no-env-pull
+vercel env add SECRET_KEY production   # paste a long random value
 vercel --prod
 ```
 
-### Database on Vercel — important caveat
+`vercel.json` only configures the `wsgi.py` function bundle (`maxDuration` and `excludeFiles` for tests and local junk). No rewrites are needed — Vercel's Flask runtime forwards every path to the WSGI app.
 
-Vercel’s filesystem is **read-only except `/tmp`**, and `/tmp` is ephemeral per warm instance. With no extra configuration NEXLOG falls back to `sqlite:////tmp/nexlog.db`, auto-creates the schema and seeds the demo content on each cold start. That means:
+### Database selection
 
-- The deployed demo **works immediately** — browsing, logging in as `demo` / `demo1234`, writing posts and commenting all function.
-- **Writes are not durable.** New accounts, posts, edits or comments can disappear when the function instance is recycled or a different instance handles the next request. Concurrent instances also do not share state.
+| Situation | Database |
+| --- | --- |
+| `DATABASE_URL` is set (the live Vercel project, or your own `.env`) | Postgres through `psycopg` — normal `postgres://` and `postgresql://` URLs are rewritten to `postgresql+psycopg://`; a small connection pool with `pool_pre_ping` and recycle is used |
+| Local development with no `.env` | `sqlite:///instance/nexlog.db` (auto-created and seeded on first start) |
+| Vercel with no `DATABASE_URL` | Ephemeral `sqlite:////tmp/nexlog.db` — works for a quick demo, but writes live only inside one warm instance and vanish when it recycles |
 
-For real, persistent production use, provision a hosted Postgres database (Neon, Supabase, Vercel Postgres, Railway…) and set an environment variable:
+On first boot against any empty database, `create_all()` runs and the demo content is seeded once (`seed_if_empty()`). With the Neon database connected, posts, comments, accounts and edits made on the live site are stored durably in Postgres.
 
-```text
-DATABASE_URL=postgresql://user:password@host:5432/dbname?sslmode=require
-```
-
-`app/__init__.py` normalises `postgres://` / `postgresql://` URLs to the `psycopg` driver, creates tables on first boot and seeds demo content only when the `users` table is empty. `psycopg[binary]` is already included in `requirements.txt`.
-
-`SECRET_KEY` should always be set in the Vercel project (Production and Preview). On Vercel session cookies are marked `Secure` automatically.
+`SECRET_KEY` should always be set in the Vercel project so sessions are signed with a private key. On Vercel, session cookies are marked `Secure` automatically.
 
 ---
 

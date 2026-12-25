@@ -83,6 +83,19 @@ def create_app(test_config: dict | None = None) -> Flask:
     if test_config:
         app.config.update(test_config)
 
+    if app.config["SQLALCHEMY_DATABASE_URI"].startswith("postgresql"):
+        # Hosted Postgres (Neon) over the network: keep the per-instance pool
+        # small for serverless concurrency and survive dropped connections.
+        app.config.setdefault(
+            "SQLALCHEMY_ENGINE_OPTIONS",
+            {
+                "pool_pre_ping": True,
+                "pool_recycle": 300,
+                "pool_size": 2,
+                "max_overflow": 3,
+            },
+        )
+
     app.json.sort_keys = False
     app.json.ensure_ascii = False
 
