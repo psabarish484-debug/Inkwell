@@ -1,15 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "version": 2,
   "functions": {
-    "api/index.py": {
-      "includeFiles": "app/**"
+    "wsgi.py": {
+      "maxDuration": 30,
+      "excludeFiles": "{tests/**,.venv/**,venv/**,instance/**,__pycache__/**,.pytest_cache/**,*.db}"
     }
-  },
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/api/index"
-    }
-  ]
+  }
 }

@@ -67,8 +67,8 @@ The SQLite database lives at `instance/nexlog.db` and is created + seeded automa
 ```text
 project4/
 ├── run.py                      # local entry point (python run.py)
-├── api/index.py                # Vercel serverless WSGI entry point
-├── vercel.json                 # rewrite everything -> /api/index
+├── wsgi.py                     # Vercel WSGI entry point (exports app)
+├── vercel.json                 # Vercel function bundle configuration
 ├── requirements.txt            # runtime dependencies (pinned)
 ├── requirements-dev.txt        # runtime + pytest
 ├── .env.example
@@ -163,7 +163,7 @@ python -m pytest -q
 
 ## Deploying to Vercel
 
-The repository ships with `vercel.json` and `api/index.py`: every request is rewritten to one Python serverless function that serves pages, static files and the API.
+The repository ships with `wsgi.py` (which exports the Flask `app`) and `vercel.json`. Vercel's Flask runtime detects `wsgi.py` at the project root and runs the whole application — pages, static files and the JSON API — as one Python serverless function.
 
 ```powershell
 npm install -g vercel          # or use npx vercel
