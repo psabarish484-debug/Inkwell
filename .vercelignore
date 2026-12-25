@@ -1,0 +1,15 @@
+# Local-only files excluded from Vercel uploads
+.venv/
+venv/
+instance/
+.pytest_cache/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.db
+.env
+.env.*
+!.env.example
+tests/
+.git/
+.vercel/
