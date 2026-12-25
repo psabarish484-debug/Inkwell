@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon with context %}
+
+{% block title %}{{ ('Edit: ' ~ post.title) if post else 'New post' }} — NEXLOG{% endblock %}
+{% block page_id %}editor{% endblock %}
+{% block body_class %}page-editor{% endblock %}
+
+{% block content %}
+{% set is_edit = post is not none %}
+{% set is_published = (not post) or post.published %}
+<article class="editor-page container"
+         data-editor
+         data-mode="{{ 'edit' if is_edit else 'create' }}"
+         data-slug="{{ post.slug if is_edit else '' }}">
+  <form id="editor-form" class="editor-form" novalidate>
+    <header class="editor-head" data-reveal>
+      <div class="editor-head-copy">
+        <span class="section-kicker">// {{ 'EDIT TRANSMISSION' if is_edit else 'NEW TRANSMISSION' }}</span>
+        <h1 class="page-title">
+          {% if is_edit %}
+            Refine your <span class="text-gradient">signal.</span>
+          {% else %}
+            Write something <span class="text-gradient">worth shipping.</span>
+          {% endif %}
+        </h1>
+        <p class="page-lead">Markdown on the left, rendered preview on the right. Save it as a private draft or publish it to the network.</p>
+      </div>
+      <div class="editor-head-actions">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('pages.post_detail', slug=post.slug) if is_edit else url_for('pages.dashboard') }}">Cancel</a>
+        <button class="btn btn-primary" type="submit" id="editor-submit">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span data-submit-label>{{ 'Update post' if is_edit else 'Publish post' }}</span>
+          {{ icon('arrow-right') }}
+        </button>
+      </div>
+    </header>
+
+    <div class="editor-alert" id="editor-alert" role="alert" hidden></div>
+
+    <div class="editor-layout">
+      <section class="editor-panel panel" aria-label="Post editor">
+        <div class="field-group">
+          <div class="label-row">
+            <label for="post-title">Title</label>
+            <span class="field-hint">3–140 characters</span>
+          </div>
+          <textarea id="post-title" name="title" class="input input-title" rows="2" maxlength="140" placeholder="Give your idea a headline…" required data-editor-title>{{ post.title if is_edit else '' }}</textarea>
+          <p class="field-error" data-error-for="title"></p>
+        </div>
+
+        <div class="field-grid">
+          <div class="field-group">
+            <div class="label-row">
+              <label for="post-excerpt">Excerpt</label>
+              <span class="field-hint">optional · auto-generated if empty</span>
+            </div>
+            <textarea id="post-excerpt" name="excerpt" class="input" rows="2" maxlength="280" placeholder="A one-line hook for the feed…" data-editor-excerpt>{{ post.excerpt if is_edit else '' }}</textarea>
+            <p class="field-error" data-error-for="excerpt"></p>
+          </div>
+          <div class="field-group">
+            <div class="label-row">
+              <label for="post-tags">Tags</label>
+              <span class="field-hint">comma separated · max 5</span>
+            </div>
+            <input id="post-tags" name="tags" class="input" type="text" maxlength="160" placeholder="Python, API Design, Backend"
+                   value="{{ post.tags|map(attribute='name')|join(', ') if is_edit else '' }}" data-editor-tags>
+            <div class="tag-suggestions" aria-label="Suggested tags">
+              {% for suggestion in ['Python', 'Frontend', 'Security', 'Databases', 'API Design', 'UX'] %}
+                <button type="button" class="tag-suggestion" data-suggest-tag="{{ suggestion }}">+ {{ suggestion }}</button>
+              {% endfor %}
+            </div>
+            <p class="field-error" data-error-for="tags"></p>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="label-row">
+            <label for="post-cover">Cover image URL</label>
+            <span class="field-hint">optional · http(s) URL or /static/ path</span>
+          </div>
+          <div class="cover-input-row">
+            <input id="post-cover" name="cover_image" class="input" type="text" inputmode="url" maxlength="500" placeholder="https://images.example.com/cover.jpg or /static/img/covers/cover-01.svg"
+                   value="{{ post.cover_image if is_edit and post.cover_image else '' }}" data-editor-cover>
+            <div class="cover-thumb" data-cover-thumb>
+              <span class="cover-thumb-placeholder">{{ icon('layers') }}</span>
+            </div>
+          </div>
+          <p class="field-error" data-error-for="cover_image"></p>
+        </div>
+
+        <div class="field-group field-group--content">
+          <div class="editor-tabs" role="tablist" aria-label="Editor view">
+            <button type="button" class="editor-tab is-active" role="tab" aria-selected="true" data-editor-tab="write">Write</button>
+            <button type="button" class="editor-tab" role="tab" aria-selected="false" data-editor-tab="preview">Preview</button>
+            <span class="editor-tab-note">Markdown</span>
+          </div>
+          <div class="editor-toolbar" data-editor-toolbar role="toolbar" aria-label="Markdown formatting">
+            <button type="button" data-md-action="heading" title="Heading">H2</button>
+            <button type="button" data-md-action="bold" title="Bold"><strong>B</strong></button>
+            <button type="button" data-md-action="italic" title="Italic"><em>I</em></button>
+            <span class="toolbar-sep"></span>
+            <button type="button" data-md-action="link" title="Link">Link</button>
+            <button type="button" data-md-action="code" title="Inline code">`code`</button>
+            <button type="button" data-md-action="codeblock" title="Code block">{ }</button>
+            <button type="button" data-md-action="quote" title="Quote">Quote</button>
+            <button type="button" data-md-action="list" title="Bullet list">List</button>
+            <span class="toolbar-grow"></span>
+            <span class="word-count" data-word-count>0 words · 1 min read</span>
+          </div>
+          <div class="editor-surface" data-editor-surface>
+            <label class="sr-only" for="post-content">Post content in Markdown</label>
+            <textarea id="post-content" name="content" class="input editor-textarea" rows="18" placeholder="Tell the story…&#10;&#10;Use ## headings, **bold**, lists, links and fenced code blocks." required data-editor-content>{{ post.content if is_edit else '' }}</textarea>
+            <div class="prose editor-preview" data-editor-preview hidden>{{ initial_html|safe }}</div>
+          </div>
+          <p class="field-error" data-error-for="content"></p>
+          <p class="field-hint field-hint--block">Markdown supports headings, lists, tables, links, images, blockquotes and fenced code blocks with server-rendered syntax highlighting. Raw HTML is sanitized before display.</p>
+        </div>
+      </section>
+
+      <aside class="editor-side" aria-label="Publishing controls">
+        <div class="editor-side-card panel publish-card">
+          <span class="sidebar-kicker">PUBLICATION</span>
+          <label class="switch-row" for="post-published">
+            <span class="switch-copy">
+              <strong>Publish now</strong>
+              <small data-publish-hint>{{ 'Visible to everyone' if is_published else 'Only you can see this draft' }}</small>
+            </span>
+            <span class="switch">
+              <input type="checkbox" id="post-published" name="published" {{ 'checked' if is_published else '' }} data-editor-published>
+              <span class="switch-track"></span>
+            </span>
+          </label>
+          <div class="publish-status">
+            <span class="status-dot {{ '' if is_published else 'status-dot--amber' }}" data-publish-dot></span>
+            <span data-publish-status>{{ 'Published — readers can comment' if is_published else 'Draft — private to you' }}</span>
+          </div>
+          <div class="editor-local-status" data-local-status hidden></div>
+        </div>
+
+        <div class="editor-side-card panel">
+          <span class="sidebar-kicker">CARD PREVIEW</span>
+          <div class="mini-preview">
+            <div class="mini-cover" data-mini-cover></div>
+            <div class="mini-body">
+              <span class="mini-tag">LIVE PREVIEW</span>
+              <h3 data-mini-title>{{ post.title if is_edit else 'Your headline appears here' }}</h3>
+              <p data-mini-excerpt>{{ post.excerpt if is_edit else 'A short excerpt helps readers decide what to open.' }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="editor-side-card panel editor-tips">
+          <span class="sidebar-kicker">SHIPPING CHECKLIST</span>
+          <ul class="check-list">
+            <li>{{ icon('check') }} Specific title, honest excerpt</li>
+            <li>{{ icon('check') }} Code blocks fenced with three backticks</li>
+            <li>{{ icon('check') }} Preview before publishing</li>
+            <li>{{ icon('check') }} Publish now to open comments</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </form>
+</article>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/editor.js') }}" defer></script>
+{% endblock %}

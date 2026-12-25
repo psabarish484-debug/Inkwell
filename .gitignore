@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local configuration & secrets
+.env
+.env.*
+!.env.example
+
+# Local database
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Tooling / deployment
+.vercel/
+.vscode/
+.DS_Store
+Thumbs.db

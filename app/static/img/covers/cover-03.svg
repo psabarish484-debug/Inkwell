@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Canvas animation article cover">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0718"/>
+      <stop offset="0.55" stop-color="#0b0d24"/>
+      <stop offset="1" stop-color="#071421"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.82" cy="0.2" r="0.55">
+      <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.52"/>
+      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.2" cy="0.95" r="0.5">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f5eaff"/>
+      <stop offset="0.5" stop-color="#c4b5fd"/>
+      <stop offset="1" stop-color="#67e8f9"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#8b7bd8" stroke-opacity="0.13" stroke-width="1"/>
+    </pattern>
+    <filter id="blurGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#glowA)"/>
+  <rect width="1200" height="630" fill="url(#glowB)"/>
+
+  <!-- network graph right side -->
+  <g stroke-linecap="round">
+    <g stroke="#67e8f9" stroke-opacity="0.28" stroke-width="1.5">
+      <path d="M734 128 858 92M858 92 980 170M980 170 1110 108M734 128 770 268M770 268 910 330M980 170 910 330M1110 108 1120 264M1120 264 910 330M1120 264 1050 430M910 330 1050 430M770 268 712 420M712 420 872 520M1050 430 872 520M872 520 1010 574M734 128 890 40M890 40 980 170"/>
+    </g>
+    <g stroke="#a78bfa" stroke-opacity="0.45" stroke-width="2">
+      <path d="M858 92 980 170M980 170 910 330M910 330 1050 430M712 420 770 268"/>
+    </g>
+    <g>
+      <circle cx="734" cy="128" r="9" fill="#22d3ee"/>
+      <circle cx="734" cy="128" r="22" fill="#22d3ee" opacity="0.22" filter="url(#blurGlow)"/>
+      <circle cx="858" cy="92" r="7" fill="#a78bfa"/>
+      <circle cx="980" cy="170" r="11" fill="#67e8f9"/>
+      <circle cx="980" cy="170" r="26" fill="#22d3ee" opacity="0.22" filter="url(#blurGlow)"/>
+      <circle cx="1110" cy="108" r="6" fill="#f0abfc"/>
+      <circle cx="1120" cy="264" r="8" fill="#34d399"/>
+      <circle cx="910" cy="330" r="12" fill="#c4b5fd"/>
+      <circle cx="910" cy="330" r="28" fill="#8b5cf6" opacity="0.3" filter="url(#blurGlow)"/>
+      <circle cx="770" cy="268" r="6" fill="#67e8f9"/>
+      <circle cx="712" cy="420" r="5" fill="#a78bfa"/>
+      <circle cx="1050" cy="430" r="8" fill="#22d3ee"/>
+      <circle cx="872" cy="520" r="7" fill="#f0abfc"/>
+      <circle cx="1010" cy="574" r="5" fill="#34d399"/>
+      <circle cx="890" cy="40" r="4" fill="#67e8f9"/>
+    </g>
+    <!-- travelling pulses -->
+    <circle cx="944" cy="133" r="4" fill="#ffffff"/>
+    <circle cx="944" cy="133" r="10" fill="#67e8f9" opacity="0.6" filter="url(#blurGlow)"/>
+    <circle cx="980" cy="250" r="4" fill="#ffffff"/>
+    <circle cx="980" cy="250" r="10" fill="#a78bfa" opacity="0.7" filter="url(#blurGlow)"/>
+    <circle cx="792" cy="344" r="3.5" fill="#ffffff"/>
+    <circle cx="792" cy="344" r="9" fill="#67e8f9" opacity="0.65" filter="url(#blurGlow)"/>
+  </g>
+
+  <g transform="translate(76 78)">
+    <rect width="46" height="46" rx="12" fill="#1a1435" stroke="#c4b5fd" stroke-opacity="0.6"/>
+    <path d="M17 14 8 23l9 9M29 14l9 9-9 9M25 11l-7 24" fill="none" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="62" y="30" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="22" font-weight="700" fill="#f4efff" letter-spacing="3">NEXLOG</text>
+    <text x="0" y="92" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#c4b5fd" letter-spacing="3">ISSUE 03 // FRONTEND</text>
+  </g>
+
+  <text x="76" y="294" font-family="'Segoe UI', Arial, sans-serif" font-size="80" font-weight="800" fill="#f6f2ff" letter-spacing="-2">Motion with</text>
+  <text x="76" y="384" font-family="'Segoe UI', Arial, sans-serif" font-size="80" font-weight="800" fill="url(#title)" letter-spacing="-2">a purpose.</text>
+  <text x="80" y="440" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#b6b3d9">canvas  ·  reduced motion  ·  battery friendly</text>
+
+  <g transform="translate(78 524)">
+    <rect width="336" height="42" rx="21" fill="#0f1228" stroke="#8b5cf6" stroke-opacity="0.45"/>
+    <circle cx="24" cy="21" r="5" fill="#34d399"/>
+    <text x="40" y="27" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#c7d2fe">requestAnimationFrame · 60fps</text>
+  </g>
+</svg>

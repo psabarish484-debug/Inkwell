@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon with context %}
+
+{% block title %}Create account — NEXLOG{% endblock %}
+{% block meta_description %}Create your NEXLOG account to publish posts, keep private drafts and join the discussion.{% endblock %}
+{% block page_id %}register{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+
+{% block content %}
+<section class="auth-shell container">
+  <div class="auth-visual" data-reveal>
+    <span class="section-kicker">// JOIN THE NETWORK</span>
+    <h1 class="auth-title">Create your <span class="text-gradient">signal.</span></h1>
+    <p class="auth-lead">One account gives you a Markdown editor, private drafts, a public writer profile and a voice in every comment section.</p>
+
+    <div class="auth-terminal">
+      <div class="terminal-bar">
+        <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        <span class="terminal-title">nexlog — account.create</span>
+        <span class="terminal-live"><span class="live-dot"></span> READY</span>
+      </div>
+      <div class="terminal-body">
+        <div class="terminal-line terminal-line--cmd"><span class="t-prompt">$</span><span>nexlog account create</span></div>
+        <div class="terminal-line"><span class="t-ok">✓</span><span>password salted + hashed with scrypt</span></div>
+        <div class="terminal-line"><span class="t-ok">✓</span><span>session signed and sealed</span></div>
+        <div class="terminal-line"><span class="t-ok">✓</span><span>editor, drafts and comments unlocked</span></div>
+        <div class="terminal-line terminal-line--dim"><span class="t-prompt">→</span><span>your first post is one click away<span class="terminal-dots-anim">…</span></span></div>
+      </div>
+    </div>
+
+    <ul class="auth-points">
+      <li>{{ icon('check') }} <strong>Draft privately</strong> — only you can see unpublished posts</li>
+      <li>{{ icon('check') }} <strong>Write in Markdown</strong> — live preview with safe server rendering</li>
+      <li>{{ icon('check') }} <strong>Join the discussion</strong> — comment, edit and manage your replies</li>
+    </ul>
+  </div>
+
+  <div class="auth-card panel" data-reveal>
+    <div class="auth-card-head">
+      <span class="section-kicker">// REGISTER</span>
+      <h2>Create your account</h2>
+      <p>Already a member? <a href="{{ url_for('auth.login_page', next=next_url or none) }}">Log in instead</a></p>
+    </div>
+
+    {% if errors.get('form') %}
+      <div class="form-alert" role="alert">{{ icon('alert') }} <span>{{ errors.get('form') }}</span></div>
+    {% endif %}
+
+    <form class="auth-form" method="post" action="{{ url_for('auth.register_page') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+
+      <div class="field-grid field-grid--auth">
+        <div class="field-group">
+          <div class="label-row">
+            <label for="display_name">Display name</label>
+            <span class="field-hint">optional</span>
+          </div>
+          <div class="input-icon">
+            <span class="input-icon-lead">{{ icon('user') }}</span>
+            <input id="display_name" name="display_name" type="text" class="input {% if errors.get('display_name') %}is-invalid{% endif %}" value="{{ form.get('display_name', '') }}" placeholder="Nova Lin" autocomplete="name" maxlength="60">
+          </div>
+          {% if errors.get('display_name') %}<p class="field-error">{{ errors.get('display_name') }}</p>{% endif %}
+        </div>
+
+        <div class="field-group">
+          <div class="label-row">
+            <label for="username">Username</label>
+            <span class="field-hint">3–24 · a–z, 0–9, _</span>
+          </div>
+          <div class="input-icon">
+            <span class="input-icon-lead">@</span>
+            <input id="username" name="username" type="text" class="input {% if errors.get('username') %}is-invalid{% endif %}" value="{{ form.get('username', '') }}" placeholder="nova" autocomplete="username" maxlength="24" required autofocus>
+          </div>
+          {% if errors.get('username') %}<p class="field-error">{{ errors.get('username') }}</p>{% endif %}
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="email">Email address</label>
+        <div class="input-icon">
+          <span class="input-icon-lead">{{ icon('send') }}</span>
+          <input id="email" name="email" type="email" class="input {% if errors.get('email') %}is-invalid{% endif %}" value="{{ form.get('email', '') }}" placeholder="you@example.com" autocomplete="email" maxlength="255" required>
+        </div>
+        {% if errors.get('email') %}<p class="field-error">{{ errors.get('email') }}</p>{% else %}<p class="field-hint field-hint--block">Used for login only — never shown publicly.</p>{% endif %}
+      </div>
+
+      <div class="field-grid field-grid--auth">
+        <div class="field-group">
+          <div class="label-row">
+            <label for="password">Password</label>
+            <span class="field-hint">8+ characters</span>
+          </div>
+          <div class="input-icon input-icon--action">
+            <span class="input-icon-lead">{{ icon('lock') }}</span>
+            <input id="password" name="password" type="password" class="input {% if errors.get('password') %}is-invalid{% endif %}" placeholder="Minimum 8 characters" autocomplete="new-password" maxlength="128" required data-password-input>
+            <button type="button" class="password-toggle" data-toggle-password aria-label="Show password" title="Show password">{{ icon('eye') }}</button>
+          </div>
+          {% if errors.get('password') %}<p class="field-error">{{ errors.get('password') }}</p>{% endif %}
+        </div>
+
+        <div class="field-group">
+          <div class="label-row">
+            <label for="confirm_password">Confirm password</label>
+            <span class="field-hint">one more time</span>
+          </div>
+          <div class="input-icon input-icon--action">
+            <span class="input-icon-lead">{{ icon('lock') }}</span>
+            <input id="confirm_password" name="confirm_password" type="password" class="input {% if errors.get('confirm_password') %}is-invalid{% endif %}" placeholder="Repeat your password" autocomplete="new-password" maxlength="128" required data-password-input>
+            <button type="button" class="password-toggle" data-toggle-password aria-label="Show password" title="Show password">{{ icon('eye') }}</button>
+          </div>
+          {% if errors.get('confirm_password') %}<p class="field-error">{{ errors.get('confirm_password') }}</p>{% endif %}
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-lg btn-block" type="submit">Create account {{ icon('arrow-right') }}</button>
+      <p class="auth-terms">By creating an account you agree to keep the discussion useful and kind. No spam, no dark patterns.</p>
+    </form>
+
+    <div class="auth-foot">
+      <span>{{ icon('shield') }} Protected by CSRF tokens and salted password hashing</span>
+    </div>
+  </div>
+</section>
+{% endblock %}

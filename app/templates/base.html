@@ -1,0 +1,200 @@
+{% from "partials/macros.html" import icon with context %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#05070f">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <script src="{{ url_for('static', filename='js/early.js') }}"></script>
+  <title>{% block title %}NEXLOG — Ideas, compiled.{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}NEXLOG is a developer-first publication where builders write, publish and discuss what they are learning.{% endblock %}">
+  <meta property="og:site_name" content="NEXLOG">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}NEXLOG — Ideas, compiled.{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}A developer-first publication where builders write, publish and discuss what they are learning.{% endblock %}">
+  {% block head %}{% endblock %}
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block styles %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}" data-page="{% block page_id %}page{% endblock %}">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- Living background: canvas network + gradient aurora + technical grid -->
+  <div class="site-bg" aria-hidden="true">
+    <div class="bg-aurora bg-aurora--one"></div>
+    <div class="bg-aurora bg-aurora--two"></div>
+    <div class="bg-grid"></div>
+    <canvas id="bg-canvas"></canvas>
+    <div class="bg-scan"></div>
+    <div class="bg-vignette"></div>
+  </div>
+
+  <header class="site-header" id="site-header">
+    <div class="container nav-shell">
+      <a class="brand" href="{{ url_for('pages.home') }}" aria-label="NEXLOG home">
+        <span class="brand-mark" aria-hidden="true">{{ icon('code') }}</span>
+        <span class="brand-word">NEX<span>LOG</span></span>
+        <span class="brand-sub">// dev journal</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a class="nav-link {% if request.endpoint == 'pages.home' %}is-active{% endif %}" href="{{ url_for('pages.home') }}">Home</a>
+        <a class="nav-link {% if request.endpoint in ['pages.explore', 'pages.post_detail', 'pages.profile'] %}is-active{% endif %}" href="{{ url_for('pages.explore') }}">Explore</a>
+        {% if current_user.is_authenticated %}
+          <a class="nav-link {% if request.endpoint in ['pages.write', 'pages.edit_post'] %}is-active{% endif %}" href="{{ url_for('pages.write') }}">Write</a>
+          <a class="nav-link {% if request.endpoint == 'pages.dashboard' %}is-active{% endif %}" href="{{ url_for('pages.dashboard') }}">Dashboard</a>
+        {% endif %}
+      </nav>
+
+      <div class="nav-actions">
+        {% if current_user.is_authenticated %}
+          <a class="user-chip" href="{{ url_for('pages.dashboard') }}" title="Open your dashboard">
+            <span class="avatar avatar--sm {{ current_user.avatar_class }}" aria-hidden="true">{{ current_user.initials }}</span>
+            <span class="user-chip-text">
+              <span class="user-chip-name">{{ current_user.display_name }}</span>
+              <span class="user-chip-handle">@{{ current_user.username }}</span>
+            </span>
+          </a>
+          <form class="logout-form" action="{{ url_for('auth.logout_page') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="icon-btn" type="submit" title="Sign out" aria-label="Sign out">{{ icon('logout') }}</button>
+          </form>
+        {% else %}
+          <a class="nav-link nav-login" href="{{ url_for('auth.login_page') }}">Log in</a>
+          <a class="btn btn-primary btn-sm nav-cta" href="{{ url_for('auth.register_page') }}">Start writing {{ icon('arrow-right') }}</a>
+        {% endif %}
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-menu">
+          {{ icon('menu') }}
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <nav class="container mobile-nav" aria-label="Mobile navigation">
+        <a class="mobile-link" href="{{ url_for('pages.home') }}">Home</a>
+        <a class="mobile-link" href="{{ url_for('pages.explore') }}">Explore</a>
+        {% if current_user.is_authenticated %}
+          <a class="mobile-link" href="{{ url_for('pages.write') }}">Write a post</a>
+          <a class="mobile-link" href="{{ url_for('pages.dashboard') }}">Dashboard</a>
+          <a class="mobile-link" href="{{ url_for('pages.profile', username=current_user.username) }}">Profile</a>
+          <form action="{{ url_for('auth.logout_page') }}" method="post" class="mobile-logout">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-ghost btn-block" type="submit">{{ icon('logout') }} Sign out</button>
+          </form>
+        {% else %}
+          <a class="mobile-link" href="{{ url_for('auth.login_page') }}">Log in</a>
+          <a class="btn btn-primary btn-block" href="{{ url_for('auth.register_page') }}">Start writing {{ icon('arrow-right') }}</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <!-- Live network strip: real posts/comments pulled from /api/activity -->
+  <div class="live-strip" aria-label="Live network activity">
+    <div class="container live-strip-inner">
+      <span class="live-badge" data-live-status>
+        <span class="live-dot"></span>
+        <span data-live-label>NETWORK LIVE</span>
+      </span>
+      <div class="live-ticker" data-live-ticker aria-live="polite">
+        <span class="live-ticker-placeholder">Syncing the network stream…</span>
+      </div>
+      <div class="live-meta">
+        <span data-live-clock>UTC --:--:--</span>
+        <span class="live-sep">/</span>
+        <span data-live-stats><span data-stat="posts">{{ site_stats.posts }}</span> posts · <span data-stat="comments">{{ site_stats.comments }}</span> comments</span>
+      </div>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container flash-stack" role="status">
+        {% for category, message in messages %}
+          <div class="flash flash--{{ category }}" data-flash>
+            <span class="flash-icon">{{ icon('check') if category == 'success' else icon('info') if category == 'info' else icon('alert') }}</span>
+            <span class="flash-text">{{ message }}</span>
+            <button type="button" class="flash-close" data-dismiss-flash aria-label="Dismiss notification">{{ icon('x') }}</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <noscript>
+    <div class="container">
+      <div class="noscript-banner">NEXLOG works best with JavaScript enabled. Writing, comments and the live network stream need it.</div>
+    </div>
+  </noscript>
+
+  <main id="main-content" class="site-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="{{ url_for('pages.home') }}" aria-label="NEXLOG home">
+          <span class="brand-mark" aria-hidden="true">{{ icon('code') }}</span>
+          <span class="brand-word">NEX<span>LOG</span></span>
+        </a>
+        <p>A developer-first publication for ideas that deserve to be shipped. Write in Markdown, publish in a click, and talk it through in the comments.</p>
+        <div class="footer-chips">
+          <span class="chip"><span class="live-dot"></span> Python + Flask</span>
+          <span class="chip">REST API v1</span>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h3>Explore</h3>
+        <a href="{{ url_for('pages.home') }}">Home feed</a>
+        <a href="{{ url_for('pages.explore') }}">All transmissions</a>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('pages.dashboard') }}">Your dashboard</a>
+          <a href="{{ url_for('pages.write') }}">Write a post</a>
+        {% else %}
+          <a href="{{ url_for('auth.register_page') }}">Create an account</a>
+          <a href="{{ url_for('auth.login_page') }}">Log in</a>
+        {% endif %}
+      </div>
+      <div class="footer-col">
+        <h3>Under the hood</h3>
+        <a href="{{ url_for('api.list_posts') }}" target="_blank" rel="noopener">Posts API <span class="mono">/api/posts</span></a>
+        <a href="{{ url_for('api.activity') }}" target="_blank" rel="noopener">Live activity API <span class="mono">/api/activity</span></a>
+        <a href="{{ url_for('api.stats') }}" target="_blank" rel="noopener">Network stats <span class="mono">/api/stats</span></a>
+        <a href="{{ url_for('pages.healthz') }}" target="_blank" rel="noopener">Health check <span class="mono">/healthz</span></a>
+      </div>
+      <div class="footer-col footer-system">
+        <h3>System</h3>
+        <div class="system-line"><span class="status-dot"></span> Interface online</div>
+        <div class="system-line"><span class="live-dot"></span> Live stream polling</div>
+        <p class="footer-mono">Flask · SQLAlchemy · SQLite · Bleach · Pygments</p>
+        <p class="footer-copy">© {{ current_year }} NEXLOG. Built for builders.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+  <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog" class="confirm-card">
+      <span class="confirm-icon" aria-hidden="true">{{ icon('alert') }}</span>
+      <h2 id="confirm-title" data-confirm-title>Are you sure?</h2>
+      <p data-confirm-message>This action can't be undone.</p>
+      <div class="confirm-actions">
+        <button type="submit" value="cancel" class="btn btn-ghost" data-confirm-cancel>Cancel</button>
+        <button type="submit" value="confirm" class="btn btn-danger" data-confirm-ok>Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="{{ url_for('static', filename='js/background.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

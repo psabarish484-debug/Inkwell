@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="NEXLOG">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="0.55" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#070b16"/>
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="url(#g)"/>
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="none" stroke="#ffffff" stroke-opacity="0.25"/>
+  <path d="M21 22 11 32l10 10M43 22l10 10-10 10" fill="none" stroke="#041019" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36 18 28 46" fill="none" stroke="#041019" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

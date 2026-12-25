@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon with context %}
+
+{% block title %}{{ code }} · {{ title }} — NEXLOG{% endblock %}
+{% block page_id %}error{% endblock %}
+{% block body_class %}page-error{% endblock %}
+
+{% block content %}
+<section class="error-page container">
+  <div class="error-card" data-reveal>
+    <div class="error-codes" aria-hidden="true">
+      <span class="error-code-ghost">{{ code }}</span>
+      <span class="error-code" data-text="{{ code }}">{{ code }}</span>
+      <span class="error-code-ghost error-code-ghost--two">{{ code }}</span>
+    </div>
+    <span class="section-kicker">// SIGNAL LOST</span>
+    <h1 class="error-title">{{ title }}</h1>
+    <p class="error-message">{{ message }}</p>
+    <div class="error-actions">
+      <a class="btn btn-primary" href="{{ url_for('pages.home') }}">Back to home {{ icon('arrow-right') }}</a>
+      <a class="btn btn-ghost" href="{{ url_for('pages.explore') }}">Explore posts</a>
+    </div>
+    <div class="error-terminal" aria-hidden="true">
+      <span class="t-prompt">$</span>
+      <span>curl -I {{ request.path }}</span>
+      <span class="t-dim">→ HTTP {{ code }} · {{ title }}</span>
+    </div>
+  </div>
+</section>
+{% endblock %}

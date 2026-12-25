@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon with context %}
+
+{% block title %}Log in — NEXLOG{% endblock %}
+{% block meta_description %}Log in to NEXLOG to write posts, manage drafts and join the discussion.{% endblock %}
+{% block page_id %}login{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+
+{% block content %}
+<section class="auth-shell container">
+  <div class="auth-visual" data-reveal>
+    <span class="section-kicker">// SECURE SESSION</span>
+    <h1 class="auth-title">Welcome back to the <span class="text-gradient">network.</span></h1>
+    <p class="auth-lead">Pick up your drafts, answer comments and publish the next thing you learn. Your session is protected by a hashed password, an HttpOnly cookie and a CSRF token.</p>
+
+    <div class="auth-terminal">
+      <div class="terminal-bar">
+        <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        <span class="terminal-title">nexlog — auth.session</span>
+        <span class="terminal-live"><span class="live-dot"></span> READY</span>
+      </div>
+      <div class="terminal-body">
+        <div class="terminal-line terminal-line--cmd"><span class="t-prompt">$</span><span>nexlog auth login</span></div>
+        <div class="terminal-line"><span class="t-ok">✓</span><span>scrypt password verification ready</span></div>
+        <div class="terminal-line"><span class="t-ok">✓</span><span>HttpOnly session cookie armed</span></div>
+        <div class="terminal-line"><span class="t-ok">✓</span><span>CSRF shield active</span></div>
+        <div class="terminal-line terminal-line--dim"><span class="t-prompt">→</span><span>waiting for credentials<span class="terminal-dots-anim">…</span></span></div>
+      </div>
+    </div>
+
+    <ul class="auth-points">
+      <li>{{ icon('check') }} Your drafts and comments stay tied to your account</li>
+      <li>{{ icon('check') }} “Keep me signed in” uses a separate remember cookie</li>
+      <li>{{ icon('check') }} Passwords are stored only as salted hashes</li>
+    </ul>
+  </div>
+
+  <div class="auth-card panel" data-reveal>
+    <div class="auth-card-head">
+      <span class="section-kicker">// LOGIN</span>
+      <h2>Sign in to NEXLOG</h2>
+      <p>New to the network? <a href="{{ url_for('auth.register_page', next=next_url or none) }}">Create an account</a></p>
+    </div>
+
+    {% if errors.get('form') %}
+      <div class="form-alert" role="alert">{{ icon('alert') }} <span>{{ errors.get('form') }}</span></div>
+    {% endif %}
+
+    <form class="auth-form" method="post" action="{{ url_for('auth.login_page') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+
+      <div class="field-group">
+        <label for="identifier">Username or email</label>
+        <div class="input-icon">
+          <span class="input-icon-lead">{{ icon('user') }}</span>
+          <input id="identifier" name="identifier" type="text" class="input {% if errors.get('identifier') %}is-invalid{% endif %}" value="{{ form.get('identifier', '') }}" placeholder="nova or you@example.com" autocomplete="username" maxlength="255" required autofocus>
+        </div>
+        {% if errors.get('identifier') %}<p class="field-error">{{ errors.get('identifier') }}</p>{% endif %}
+      </div>
+
+      <div class="field-group">
+        <div class="label-row">
+          <label for="password">Password</label>
+          <span class="field-hint">8+ characters</span>
+        </div>
+        <div class="input-icon input-icon--action">
+          <span class="input-icon-lead">{{ icon('lock') }}</span>
+          <input id="password" name="password" type="password" class="input {% if errors.get('password') %}is-invalid{% endif %}" placeholder="Your password" autocomplete="current-password" maxlength="128" required data-password-input>
+          <button type="button" class="password-toggle" data-toggle-password aria-label="Show password" title="Show password">{{ icon('eye') }}</button>
+        </div>
+        {% if errors.get('password') %}<p class="field-error">{{ errors.get('password') }}</p>{% endif %}
+      </div>
+
+      <div class="auth-row">
+        <label class="checkbox">
+          <input type="checkbox" name="remember" {{ 'checked' if form.get('remember') }}>
+          <span class="checkbox-box" aria-hidden="true">{{ icon('check') }}</span>
+          <span>Keep me signed in</span>
+        </label>
+        <button type="button" class="link-btn" data-fill-demo="demo|demo1234">Use demo account</button>
+      </div>
+
+      <button class="btn btn-primary btn-lg btn-block" type="submit">Enter NEXLOG {{ icon('arrow-right') }}</button>
+    </form>
+
+    <div class="auth-demo">
+      <span class="live-dot"></span>
+      <span>Reviewer demo: <code>demo</code> / <code>demo1234</code> — this account owns drafts and comments.</span>
+    </div>
+
+    <div class="auth-foot">
+      <span>{{ icon('shield') }} Protected by CSRF tokens and signed session cookies</span>
+    </div>
+  </div>
+</section>
+{% endblock %}

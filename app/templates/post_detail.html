@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon, avatar, post_cover with context %}
+
+{% block title %}{{ post.title }} — NEXLOG{% endblock %}
+{% block meta_description %}{{ post.excerpt }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ post.title }} — NEXLOG{% endblock %}
+{% block og_description %}{{ post.excerpt }}{% endblock %}
+{% block head %}
+  <meta property="article:published_time" content="{{ post.created_at|iso_utc }}">
+  <meta property="article:author" content="{{ post.author.display_name }}">
+{% endblock %}
+{% block page_id %}post{% endblock %}
+{% block body_class %}page-post{% endblock %}
+
+{% block content %}
+{% set primary_tag = post.tags[0] if post.tags else none %}
+<article class="article-shell container"
+         data-post-page
+         data-post-slug="{{ post.slug }}"
+         data-post-id="{{ post.id }}"
+         data-post-title="{{ post.title }}"
+         data-post-published="{{ 'true' if post.published else 'false' }}"
+         data-current-user-id="{{ current_user.id if current_user.is_authenticated else '' }}">
+
+  {% if is_draft_preview %}
+    <div class="draft-banner" data-reveal>
+      <span class="draft-badge"><span class="live-dot live-dot--amber"></span> DRAFT PREVIEW</span>
+      <p>Only you can see this post right now. Publish it from the editor to add it to the feed and open comments.</p>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('pages.edit_post', slug=post.slug) }}">{{ icon('pen') }} Open editor</a>
+    </div>
+  {% endif %}
+
+  <nav class="breadcrumbs" aria-label="Breadcrumb" data-reveal>
+    <a href="{{ url_for('pages.explore') }}">Explore</a>
+    <span class="crumb-sep">/</span>
+    {% if primary_tag %}
+      <a href="{{ url_for('pages.explore', tag=primary_tag.slug) }}">#{{ primary_tag.name }}</a>
+      <span class="crumb-sep">/</span>
+    {% endif %}
+    <span class="crumb-current" aria-current="page">{{ post.title|truncate(52) }}</span>
+  </nav>
+
+  <header class="article-header" data-reveal>
+    <div class="article-tags">
+      {% if not post.published %}<span class="badge badge--draft">Draft</span>{% endif %}
+      {% for tag in post.tags %}
+        <a class="tag-pill tag-pill--sm" href="{{ url_for('pages.explore', tag=tag.slug) }}">#{{ tag.name }}</a>
+      {% endfor %}
+    </div>
+    <h1 class="article-title">{{ post.title }}</h1>
+    <p class="article-excerpt">{{ post.excerpt }}</p>
+    <div class="article-meta">
+      <a class="author-chip" href="{{ url_for('pages.profile', username=post.author.username) }}">
+        {{ avatar(post.author, 'md') }}
+        <span class="author-chip-text">
+          <strong>{{ post.author.display_name }}</strong>
+          <span class="mono">@{{ post.author.username }}</span>
+        </span>
+      </a>
+      <div class="article-meta-stats">
+        <span>{{ icon('clock') }} <time datetime="{{ post.created_at|iso_utc }}" data-timeago>{{ post.created_at.strftime('%b %d, %Y') }}</time></span>
+        <span>{{ icon('eye') }} {{ post.views }} view{{ '' if post.views == 1 else 's' }}</span>
+        <span>{{ icon('clock') }} {{ post.reading_time }} min read</span>
+        <span>{{ icon('message') }} <span data-comment-total>{{ post.comments_count }}</span> comments</span>
+      </div>
+    </div>
+  </header>
+
+  <figure class="article-cover" data-reveal>
+    {{ post_cover(post) }}
+  </figure>
+
+  <div class="article-layout">
+    <div class="article-main">
+      <div class="prose article-prose" data-reveal>
+        {{ content_html|safe }}
+      </div>
+
+      <div class="article-actions" data-reveal>
+        <button class="btn btn-ghost btn-sm" type="button" data-copy-link>{{ icon('external') }} Copy link</button>
+        {% if is_owner %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('pages.edit_post', slug=post.slug) }}">{{ icon('pen') }} Edit post</a>
+          <button class="btn btn-danger-ghost btn-sm" type="button"
+                  data-delete-post="{{ post.slug }}"
+                  data-post-title="{{ post.title }}"
+                  data-redirect-after="{{ url_for('pages.dashboard') }}">{{ icon('trash') }} Delete {{ 'draft' if not post.published else 'post' }}</button>
+        {% endif %}
+        <span class="article-actions-note">{{ icon('shield') }} Rendered safely with an HTML allowlist</span>
+      </div>
+
+      <section class="comments-section" id="comments" aria-labelledby="comments-title">
+        <div class="comments-head">
+          <div>
+            <span class="section-kicker">// DISCUSSION</span>
+            <h2 class="comments-title" id="comments-title">Join the conversation <span class="count-badge" data-comment-total>{{ post.comments_count }}</span></h2>
+          </div>
+        </div>
+
+        <div class="comment-composer">
+          {% if post.published %}
+            {% if current_user.is_authenticated %}
+              <form class="comment-form" data-comment-form novalidate>
+                {{ avatar(current_user, 'md') }}
+                <div class="comment-input-wrap">
+                  <label class="sr-only" for="comment-body">Add a comment</label>
+                  <textarea id="comment-body" name="body" rows="3" maxlength="2000" placeholder="Add to the discussion… (be useful, be kind)" required data-comment-input></textarea>
+                  <div class="comment-form-foot">
+                    <span class="char-count" data-comment-count>0 / 2000</span>
+                    <button class="btn btn-primary btn-sm" type="submit">{{ icon('send') }} Post comment</button>
+                  </div>
+                </div>
+              </form>
+            {% else %}
+              <div class="comment-signin">
+                <div>
+                  <strong>Have something to add?</strong>
+                  <p>Log in to join the discussion on this post.</p>
+                </div>
+                <div class="comment-signin-actions">
+                  <a class="btn btn-primary btn-sm" href="{{ url_for('auth.login_page', next=request.path) }}">Log in</a>
+                  <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.register_page', next=request.path) }}">Create account</a>
+                </div>
+              </div>
+            {% endif %}
+          {% else %}
+            <div class="comment-signin">
+              <div>
+                <strong>Discussion is paused on drafts.</strong>
+                <p>Publish this post from the editor to let readers comment.</p>
+              </div>
+              <a class="btn btn-primary btn-sm" href="{{ url_for('pages.edit_post', slug=post.slug) }}">{{ icon('pen') }} Edit &amp; publish</a>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="comment-list" data-comment-list aria-live="polite">
+          <div class="comment-skeleton">
+            <span class="skeleton skeleton--avatar"></span>
+            <div class="comment-skeleton-body">
+              <span class="skeleton skeleton--line skeleton--short"></span>
+              <span class="skeleton skeleton--line"></span>
+              <span class="skeleton skeleton--line"></span>
+            </div>
+          </div>
+          <div class="comment-skeleton">
+            <span class="skeleton skeleton--avatar"></span>
+            <div class="comment-skeleton-body">
+              <span class="skeleton skeleton--line skeleton--short"></span>
+              <span class="skeleton skeleton--line"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="article-sidebar" aria-label="Post sidebar">
+      <div class="sidebar-card author-card" data-reveal>
+        <div class="author-card-top">
+          <a href="{{ url_for('pages.profile', username=post.author.username) }}" class="avatar avatar--lg {{ post.author.avatar_class }}" aria-hidden="true">{{ post.author.initials }}</a>
+          <div>
+            <span class="sidebar-kicker">WRITTEN BY</span>
+            <h3><a href="{{ url_for('pages.profile', username=post.author.username) }}">{{ post.author.display_name }}</a></h3>
+            <span class="mono sidebar-handle">@{{ post.author.username }}</span>
+          </div>
+        </div>
+        <p class="author-bio">{{ post.author.bio }}</p>
+        <div class="author-card-stats">
+          <span><strong>{{ author_posts_count }}</strong> published</span>
+          <span><strong>{{ post.author.created_at.strftime('%b %Y') }}</strong> joined</span>
+        </div>
+        <a class="btn btn-ghost btn-sm btn-block" href="{{ url_for('pages.profile', username=post.author.username) }}">View profile {{ icon('arrow-right') }}</a>
+      </div>
+
+      {% if toc_html %}
+        <div class="sidebar-card toc-card" data-reveal>
+          <span class="sidebar-kicker">ON THIS PAGE</span>
+          <nav class="toc" aria-label="Table of contents">{{ toc_html|safe }}</nav>
+        </div>
+      {% endif %}
+
+      {% if related %}
+        <div class="sidebar-card related-card" data-reveal>
+          <span class="sidebar-kicker">MORE FROM {{ post.author.display_name|upper }}</span>
+          <ul class="related-list">
+            {% for item in related %}
+              <li>
+                <a href="{{ url_for('pages.post_detail', slug=item.slug) }}">
+                  <span class="related-title">{{ item.title }}</span>
+                  <span class="related-meta">{{ icon('clock') }} {{ item.reading_time }} min read</span>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <div class="sidebar-card live-mini-card" data-reveal>
+        <span class="live-badge live-badge--small"><span class="live-dot"></span> NETWORK LIVE</span>
+        <p class="live-mini-text" data-live-ticker-inline>Real posts and comments are moving through NEXLOG right now.</p>
+        <div class="live-mini-stats">
+          <span><strong data-stat="posts">{{ site_stats.posts }}</strong> posts</span>
+          <span><strong data-stat="comments">{{ site_stats.comments }}</strong> comments</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</article>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/post.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon, post_card, empty_state with context %}
+
+{% block title %}{{ author.display_name }} (@{{ author.username }}) — NEXLOG{% endblock %}
+{% block meta_description %}{{ author.bio }}{% endblock %}
+{% block page_id %}profile{% endblock %}
+{% block body_class %}page-profile{% endblock %}
+
+{% block content %}
+<section class="container profile-shell">
+  <div class="profile-card panel" data-reveal>
+    <div class="profile-banner" aria-hidden="true">
+      <span class="profile-banner-grid"></span>
+      <span class="profile-banner-code">{{ icon('code') }}</span>
+    </div>
+    <div class="profile-body">
+      <span class="avatar avatar--xl {{ author.avatar_class }}" aria-hidden="true">{{ author.initials }}</span>
+      <div class="profile-info">
+        <span class="section-kicker">// WRITER PROFILE</span>
+        <h1 class="profile-name">{{ author.display_name }}</h1>
+        <p class="profile-handle mono">@{{ author.username }} <span class="dot-sep">·</span> joined {{ author.created_at.strftime('%B %Y') }}</p>
+        <p class="profile-bio">{{ author.bio }}</p>
+        <div class="profile-stats">
+          <span><strong>{{ posts|length }}</strong> published post{{ '' if posts|length == 1 else 's' }}</span>
+          <span><strong>{{ comment_count }}</strong> comment{{ '' if comment_count == 1 else 's' }}</span>
+          <span><strong>{{ posts|sum(attribute='views') }}</strong> total reads</span>
+        </div>
+      </div>
+      <div class="profile-actions">
+        {% if is_own_profile %}
+          <a class="btn btn-primary btn-sm" href="{{ url_for('pages.write') }}">{{ icon('plus') }} New post</a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('pages.dashboard') }}">Dashboard {{ icon('arrow-right') }}</a>
+        {% else %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('pages.explore') }}">Explore all posts {{ icon('arrow-right') }}</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section container section--last" aria-labelledby="author-posts-title">
+  <div class="section-head" data-reveal>
+    <div>
+      <span class="section-kicker">// PUBLISHED WORK</span>
+      <h2 class="section-title" id="author-posts-title">Transmissions by {{ author.display_name.split()[0] }}</h2>
+    </div>
+    {% if posts %}<span class="mono section-count">{{ posts|length }} published</span>{% endif %}
+  </div>
+
+  {% if posts %}
+    <div class="post-grid">
+      {% for post in posts %}
+        {{ post_card(post, 'default') }}
+      {% endfor %}
+    </div>
+  {% else %}
+    {{ empty_state('pen', 'Nothing published yet.', author.display_name ~ ' hasn\'t published a post yet. Check back soon for the first transmission.', url_for('pages.explore'), 'Explore other writers') }}
+  {% endif %}
+</section>
+{% endblock %}

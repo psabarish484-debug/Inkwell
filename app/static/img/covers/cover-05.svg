@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Python packaging article cover">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0e1c"/>
+      <stop offset="0.55" stop-color="#0c1226"/>
+      <stop offset="1" stop-color="#141026"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.82" cy="0.2" r="0.55">
+      <stop offset="0" stop-color="#facc15" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#facc15" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.12" cy="0.9" r="0.5">
+      <stop offset="0" stop-color="#3b82f6" stop-opacity="0.44"/>
+      <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff9db"/>
+      <stop offset="0.5" stop-color="#fde047"/>
+      <stop offset="1" stop-color="#60a5fa"/>
+    </linearGradient>
+    <linearGradient id="term" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#121a30" stop-opacity="0.97"/>
+      <stop offset="1" stop-color="#0a1021" stop-opacity="0.96"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#93c5fd" stroke-opacity="0.11" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#glowA)"/>
+  <rect width="1200" height="630" fill="url(#glowB)"/>
+
+  <!-- decorative package blocks -->
+  <g opacity="0.5">
+    <rect x="1042" y="90" width="62" height="62" rx="14" fill="none" stroke="#fde047" stroke-opacity="0.5" stroke-width="1.5" transform="rotate(12 1073 121)"/>
+    <rect x="1086" y="150" width="34" height="34" rx="9" fill="#fde047" fill-opacity="0.12" stroke="#fde047" stroke-opacity="0.35" transform="rotate(-10 1103 167)"/>
+    <rect x="724" y="94" width="42" height="42" rx="11" fill="none" stroke="#60a5fa" stroke-opacity="0.45" stroke-width="1.5" transform="rotate(-14 745 115)"/>
+  </g>
+
+  <!-- terminal window -->
+  <g transform="translate(700 138)">
+    <rect x="8" y="12" width="424" height="404" rx="24" fill="#03060e" opacity="0.5"/>
+    <rect width="424" height="404" rx="24" fill="url(#term)" stroke="#93c5fd" stroke-opacity="0.28" stroke-width="1.5"/>
+    <circle cx="28" cy="28" r="6" fill="#fb7185"/>
+    <circle cx="50" cy="28" r="6" fill="#fbbf24"/>
+    <circle cx="72" cy="28" r="6" fill="#34d399"/>
+    <text x="100" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#8497b8">powershell — nexlog</text>
+    <line x1="0" y1="56" x2="424" y2="56" stroke="#93c5fd" stroke-opacity="0.16"/>
+
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18">
+      <text x="28" y="102" fill="#fde047">$</text>
+      <text x="48" y="102" fill="#e8f1ff">python -m venv .venv</text>
+      <text x="28" y="148" fill="#fde047">$</text>
+      <text x="48" y="148" fill="#e8f1ff">pip install -r reqs.txt</text>
+      <text x="28" y="198" fill="#34d399">✓</text>
+      <text x="52" y="198" fill="#a7f3d0">virtualenv isolated</text>
+      <text x="28" y="238" fill="#34d399">✓</text>
+      <text x="52" y="238" fill="#a7f3d0">dependencies pinned</text>
+      <text x="28" y="278" fill="#34d399">✓</text>
+      <text x="52" y="278" fill="#a7f3d0">config in env vars</text>
+      <text x="28" y="318" fill="#34d399">✓</text>
+      <text x="52" y="318" fill="#a7f3d0">42 tests passing</text>
+      <line x1="28" y1="348" x2="396" y2="348" stroke="#93c5fd" stroke-opacity="0.14"/>
+      <text x="28" y="380" fill="#60a5fa">→</text>
+      <text x="52" y="380" fill="#dbeafe">ready for production</text>
+      <rect x="300" y="363" width="10" height="20" fill="#fde047" opacity="0.85"/>
+    </g>
+  </g>
+
+  <g transform="translate(76 78)">
+    <rect width="46" height="46" rx="12" fill="#1d1a0d" stroke="#fde047" stroke-opacity="0.6"/>
+    <path d="M17 14 8 23l9 9M29 14l9 9-9 9M25 11l-7 24" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="62" y="30" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="22" font-weight="700" fill="#fffbea" letter-spacing="3">NEXLOG</text>
+    <text x="0" y="92" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#fde047" letter-spacing="3">ISSUE 05 // PYTHON</text>
+  </g>
+
+  <text x="76" y="294" font-family="'Segoe UI', Arial, sans-serif" font-size="82" font-weight="800" fill="#fffdf2" letter-spacing="-2">From script</text>
+  <text x="76" y="386" font-family="'Segoe UI', Arial, sans-serif" font-size="82" font-weight="800" fill="url(#title)" letter-spacing="-2">to service.</text>
+  <text x="80" y="442" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#b8c4df">venv  ·  pinned deps  ·  app factory</text>
+
+  <g transform="translate(78 524)">
+    <rect width="352" height="42" rx="21" fill="#10162c" stroke="#60a5fa" stroke-opacity="0.4"/>
+    <circle cx="24" cy="21" r="5" fill="#fde047"/>
+    <text x="40" y="27" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#dbeafe">requirements.txt · reproducible builds</text>
+  </g>
+</svg>

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Web sessions article cover">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#06111c"/>
+      <stop offset="0.55" stop-color="#081426"/>
+      <stop offset="1" stop-color="#0d0f2a"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.82" cy="0.24" r="0.56">
+      <stop offset="0" stop-color="#34d399" stop-opacity="0.36"/>
+      <stop offset="1" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.12" cy="0.92" r="0.5">
+      <stop offset="0" stop-color="#818cf8" stop-opacity="0.48"/>
+      <stop offset="1" stop-color="#818cf8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ecfeff"/>
+      <stop offset="0.5" stop-color="#5eead4"/>
+      <stop offset="1" stop-color="#a5b4fc"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10243a" stop-opacity="0.96"/>
+      <stop offset="1" stop-color="#101433" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="lock" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5eead4"/>
+      <stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#93c5fd" stroke-opacity="0.1" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#glowA)"/>
+  <rect width="1200" height="630" fill="url(#glowB)"/>
+
+  <!-- session card visual -->
+  <g transform="translate(748 108)">
+    <rect x="10" y="16" width="360" height="440" rx="28" fill="#030712" opacity="0.45"/>
+    <rect width="360" height="440" rx="28" fill="url(#card)" stroke="#7dd3fc" stroke-opacity="0.3" stroke-width="1.5"/>
+    <rect x="26" y="26" width="308" height="54" rx="15" fill="#081426" stroke="#7dd3fc" stroke-opacity="0.2"/>
+    <circle cx="52" cy="53" r="10" fill="#34d399" fill-opacity="0.22" stroke="#34d399"/>
+    <path d="M47 53.5 51 57.5 58 49.5" fill="none" stroke="#6ee7b7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="74" y="59" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#d7f7ee">session_id · verified</text>
+
+    <!-- lock -->
+    <g transform="translate(180 142)">
+      <circle cx="0" cy="0" r="70" fill="#22d3ee" opacity="0.12"/>
+      <path d="M-24-10v-14c0-15 11-26 24-26s24 11 24 26v14" fill="none" stroke="url(#lock)" stroke-width="7" stroke-linecap="round"/>
+      <rect x="-42" y="-12" width="84" height="64" rx="17" fill="url(#lock)"/>
+      <circle cx="0" cy="16" r="7" fill="#071224"/>
+      <rect x="-3" y="19" width="6" height="17" rx="3" fill="#071224"/>
+    </g>
+
+    <!-- flags -->
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">
+      <rect x="28" y="252" width="142" height="38" rx="19" fill="#0a2130" stroke="#34d399" stroke-opacity="0.45"/>
+      <text x="45" y="277" fill="#a7f3d0">HttpOnly ✓</text>
+      <rect x="190" y="252" width="142" height="38" rx="19" fill="#0a2130" stroke="#34d399" stroke-opacity="0.45"/>
+      <text x="207" y="277" fill="#a7f3d0">Secure ✓</text>
+      <rect x="28" y="302" width="180" height="38" rx="19" fill="#111a3a" stroke="#a5b4fc" stroke-opacity="0.45"/>
+      <text x="45" y="327" fill="#c7d2fe">SameSite=Lax ✓</text>
+      <rect x="222" y="302" width="110" height="38" rx="19" fill="#111a3a" stroke="#a5b4fc" stroke-opacity="0.45"/>
+      <text x="238" y="327" fill="#c7d2fe">CSRF ✓</text>
+    </g>
+    <rect x="28" y="366" width="304" height="46" rx="14" fill="#071523" stroke="#5eead4" stroke-opacity="0.25"/>
+    <text x="46" y="395" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#9fd8e8">Set-Cookie: nexlog_session=••••••</text>
+  </g>
+
+  <!-- floating token chips -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">
+    <g transform="translate(694 92)">
+      <rect width="170" height="38" rx="19" fill="#0b1b2e" stroke="#5eead4" stroke-opacity="0.4"/>
+      <text x="20" y="25" fill="#a5f3fc">Set-Cookie: ✓</text>
+    </g>
+    <g transform="translate(1088 486)">
+      <rect width="70" height="38" rx="19" fill="#171335" stroke="#a5b4fc" stroke-opacity="0.4"/>
+      <text x="19" y="25" fill="#c7d2fe">#hash</text>
+    </g>
+  </g>
+
+  <g transform="translate(76 78)">
+    <rect width="46" height="46" rx="12" fill="#0c2332" stroke="#5eead4" stroke-opacity="0.6"/>
+    <path d="M17 14 8 23l9 9M29 14l9 9-9 9M25 11l-7 24" fill="none" stroke="#5eead4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="62" y="30" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="22" font-weight="700" fill="#effffe" letter-spacing="3">NEXLOG</text>
+    <text x="0" y="92" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#5eead4" letter-spacing="3">ISSUE 06 // AUTH</text>
+  </g>
+
+  <text x="76" y="276" font-family="'Segoe UI', Arial, sans-serif" font-size="72" font-weight="800" fill="#f1feff" letter-spacing="-2">Staying logged in,</text>
+  <text x="76" y="360" font-family="'Segoe UI', Arial, sans-serif" font-size="86" font-weight="800" fill="url(#title)" letter-spacing="-2">safely.</text>
+  <text x="80" y="424" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="21" fill="#a9c4dc">sessions · cookies · CSRF · scrypt</text>
+
+  <g transform="translate(78 524)">
+    <rect width="282" height="42" rx="21" fill="#0d1a2e" stroke="#5eead4" stroke-opacity="0.4"/>
+    <circle cx="24" cy="21" r="5" fill="#5eead4"/>
+    <text x="40" y="27" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#c9f7f2">Flask-Login + Flask-WTF</text>
+  </g>
+</svg>

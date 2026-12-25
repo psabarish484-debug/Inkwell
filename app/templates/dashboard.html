@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon, avatar, post_cover, empty_state with context %}
+
+{% block title %}Dashboard — NEXLOG{% endblock %}
+{% block page_id %}dashboard{% endblock %}
+{% block body_class %}page-dashboard{% endblock %}
+
+{% block content %}
+<section class="page-hero container dashboard-hero">
+  <div class="page-hero-copy" data-reveal>
+    <span class="section-kicker">// COMMAND CENTER</span>
+    <h1 class="page-title">Welcome back, <span class="text-gradient">{{ current_user.display_name.split()[0] }}.</span></h1>
+    <p class="page-lead">Your transmissions, their reach and everything still in the lab. Drafts stay private until you publish them.</p>
+  </div>
+  <div class="dashboard-hero-actions" data-reveal>
+    <a class="btn btn-ghost" href="{{ url_for('pages.profile', username=current_user.username) }}">{{ icon('user') }} View profile</a>
+    <a class="btn btn-primary" href="{{ url_for('pages.write') }}">{{ icon('plus') }} New post</a>
+  </div>
+</section>
+
+<section class="container dashboard">
+  <div class="metric-grid metric-grid--dashboard">
+    <div class="metric metric-card" data-reveal>
+      <span class="metric-icon">{{ icon('terminal') }}</span>
+      <div><strong class="metric-value">{{ metrics.published }}</strong><span class="metric-label">Published posts</span></div>
+      <span class="metric-meta">Live on the network</span>
+    </div>
+    <div class="metric metric-card" data-reveal>
+      <span class="metric-icon metric-icon--amber">{{ icon('pen') }}</span>
+      <div><strong class="metric-value">{{ metrics.drafts }}</strong><span class="metric-label">Drafts in progress</span></div>
+      <span class="metric-meta">Only visible to you</span>
+    </div>
+    <div class="metric metric-card" data-reveal>
+      <span class="metric-icon metric-icon--violet">{{ icon('eye') }}</span>
+      <div><strong class="metric-value">{{ metrics.views }}</strong><span class="metric-label">Total reads</span></div>
+      <span class="metric-meta">Across all posts</span>
+    </div>
+    <div class="metric metric-card" data-reveal>
+      <span class="metric-icon metric-icon--green">{{ icon('message') }}</span>
+      <div><strong class="metric-value">{{ metrics.comments }}</strong><span class="metric-label">Comments received</span></div>
+      <span class="metric-meta">From your readers</span>
+    </div>
+  </div>
+
+  <div class="panel dashboard-panel" data-reveal>
+    <div class="panel-head">
+      <div>
+        <span class="section-kicker">// YOUR TRANSMISSIONS</span>
+        <h2 class="panel-title">All posts</h2>
+      </div>
+      <span class="mono dashboard-count">{{ metrics.total }} total</span>
+    </div>
+
+    {% if posts %}
+      <div class="dashboard-list">
+        {% for post in posts %}
+          <article class="dash-row" data-dashboard-row>
+            <a class="dash-cover" href="{{ url_for('pages.post_detail', slug=post.slug) }}" tabindex="-1" aria-hidden="true">
+              {{ post_cover(post) }}
+            </a>
+            <div class="dash-main">
+              <div class="dash-badges">
+                <span class="badge {{ 'badge--live' if post.published else 'badge--draft' }}">
+                  <span class="badge-dot"></span>{{ 'Published' if post.published else 'Draft' }}
+                </span>
+                {% for tag in post.tags[:3] %}
+                  <a class="dash-tag" href="{{ url_for('pages.explore', tag=tag.slug) }}">#{{ tag.name }}</a>
+                {% endfor %}
+              </div>
+              <h3 class="dash-title"><a href="{{ url_for('pages.post_detail', slug=post.slug) }}">{{ post.title }}</a></h3>
+              <p class="dash-excerpt">{{ post.excerpt }}</p>
+              <div class="dash-meta">
+                <span>{{ icon('eye') }} {{ post.views }} view{{ '' if post.views == 1 else 's' }}</span>
+                <span>{{ icon('message') }} {{ post.comments_count }} comment{{ '' if post.comments_count == 1 else 's' }}</span>
+                <span>{{ icon('clock') }} Updated <time datetime="{{ post.updated_at|iso_utc }}" data-timeago>{{ post.updated_at.strftime('%b %d, %Y') }}</time></span>
+              </div>
+            </div>
+            <div class="dash-actions">
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('pages.post_detail', slug=post.slug) }}">{{ icon('eye') }} View</a>
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('pages.edit_post', slug=post.slug) }}">{{ icon('pen') }} Edit</a>
+              <button class="btn btn-danger-ghost btn-sm" type="button"
+                      data-delete-post="{{ post.slug }}"
+                      data-post-title="{{ post.title }}"
+                      data-redirect-after="{{ url_for('pages.dashboard') }}">{{ icon('trash') }} Delete</button>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      {{ empty_state('terminal', 'Your lab is empty.', 'You haven\'t written anything yet. Start with a draft — you can keep it private until it feels right.', url_for('pages.write'), 'Write your first post') }}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
