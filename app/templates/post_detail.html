@@ -7,6 +7,7 @@
 {% block og_title %}{{ post.title }} — NEXLOG{% endblock %}
 {% block og_description %}{{ post.excerpt }}{% endblock %}
 {% block head %}
+  {% if admin_preview %}<meta name="robots" content="noindex, nofollow, noarchive">{% endif %}
   <meta property="article:published_time" content="{{ post.created_at|iso_utc }}">
   <meta property="article:author" content="{{ post.author.display_name }}">
 {% endblock %}
@@ -27,7 +28,7 @@
     <div class="draft-banner" data-reveal>
       <span class="draft-badge"><span class="live-dot live-dot--amber"></span> DRAFT PREVIEW</span>
       <p>Only you can see this post right now. Publish it from the editor to add it to the feed and open comments.</p>
-      <a class="btn btn-primary btn-sm" href="{{ url_for('pages.edit_post', slug=post.slug) }}">{{ icon('pen') }} Open editor</a>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('admin.edit_post', post_id=post.id) if admin_preview else url_for('pages.edit_post', slug=post.slug) }}">{{ icon('pen') }} {{ 'Edit in console' if admin_preview else 'Open editor' }}</a>
     </div>
   {% endif %}
 
@@ -79,7 +80,9 @@
 
       <div class="article-actions" data-reveal>
         <button class="btn btn-ghost btn-sm" type="button" data-copy-link>{{ icon('external') }} Copy link</button>
-        {% if is_owner %}
+        {% if admin_preview %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.edit_post', post_id=post.id) }}">{{ icon('pen') }} Edit in console</a>
+        {% elif is_owner %}
           <a class="btn btn-ghost btn-sm" href="{{ url_for('pages.edit_post', slug=post.slug) }}">{{ icon('pen') }} Edit post</a>
           <button class="btn btn-danger-ghost btn-sm" type="button"
                   data-delete-post="{{ post.slug }}"
@@ -89,6 +92,23 @@
         <span class="article-actions-note">{{ icon('shield') }} Rendered safely with an HTML allowlist</span>
       </div>
 
+      {% if admin_preview and not post.published %}
+        <section class="comments-section" id="comments" aria-labelledby="comments-title">
+          <div class="comments-head">
+            <div>
+              <span class="section-kicker">// DISCUSSION</span>
+              <h2 class="comments-title" id="comments-title">Comments wait for publish</h2>
+            </div>
+          </div>
+          <div class="comment-signin">
+            <div>
+              <strong>This draft isn't public yet.</strong>
+              <p>Publish it from the control room to open the discussion.</p>
+            </div>
+            <a class="btn btn-primary btn-sm" href="{{ url_for('admin.edit_post', post_id=post.id) }}">{{ icon('pen') }} Edit in console</a>
+          </div>
+        </section>
+      {% else %}
       <section class="comments-section" id="comments" aria-labelledby="comments-title">
         <div class="comments-head">
           <div>
@@ -152,6 +172,7 @@
           </div>
         </div>
       </section>
+      {% endif %}
     </div>
 
     <aside class="article-sidebar" aria-label="Post sidebar">
@@ -209,5 +230,7 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="{{ url_for('static', filename='js/post.js') }}" defer></script>
+  {% if not (admin_preview and not post.published) %}
+    <script src="{{ url_for('static', filename='js/post.js') }}" defer></script>
+  {% endif %}
 {% endblock %}

@@ -1,0 +1,156 @@
+{% extends "admin/base.html" %}
+{% from "partials/macros.html" import icon, avatar with context %}
+
+{% block title %}Control Room — NEXLOG{% endblock %}
+
+{% block content %}
+<div class="admin-shell">
+  <header class="admin-page-head">
+    <div>
+      <span class="section-kicker">// ROOT CONSOLE</span>
+      <h1>Control room</h1>
+      <p class="admin-page-lead">Full override over every post, comment and account on NEXLOG. Changes take effect immediately across the live site.</p>
+    </div>
+    <div class="admin-head-actions">
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('pages.home') }}" target="_blank" rel="noopener">{{ icon('external') }} View live site</a>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('admin.create_post') }}">{{ icon('plus') }} New post</a>
+    </div>
+  </header>
+
+  <div class="admin-stat-grid">
+    <div class="admin-stat">
+      <span class="admin-stat-label">{{ icon('layers') }} Published</span>
+      <strong class="admin-stat-value">{{ stats.published }}</strong>
+      <span class="admin-stat-sub">{{ stats.posts }} total posts</span>
+    </div>
+    <div class="admin-stat">
+      <span class="admin-stat-label">{{ icon('pen') }} Drafts</span>
+      <strong class="admin-stat-value">{{ stats.drafts }}</strong>
+      <span class="admin-stat-sub">Private to authors</span>
+    </div>
+    <div class="admin-stat">
+      <span class="admin-stat-label">{{ icon('user') }} Accounts</span>
+      <strong class="admin-stat-value">{{ stats.users }}</strong>
+      <span class="admin-stat-sub">Registered writers</span>
+    </div>
+    <div class="admin-stat">
+      <span class="admin-stat-label">{{ icon('message') }} Comments</span>
+      <strong class="admin-stat-value">{{ stats.comments }}</strong>
+      <span class="admin-stat-sub">Across all posts</span>
+    </div>
+    <div class="admin-stat">
+      <span class="admin-stat-label">{{ icon('eye') }} Total reads</span>
+      <strong class="admin-stat-value">{{ stats.views }}</strong>
+      <span class="admin-stat-sub">All-time views</span>
+    </div>
+    <div class="admin-stat">
+      <span class="admin-stat-label">{{ icon('tag') }} Tags</span>
+      <strong class="admin-stat-value">{{ stats.tags }}</strong>
+      <span class="admin-stat-sub">Topics in use</span>
+    </div>
+  </div>
+
+  <div class="admin-grid">
+    <section class="admin-panel">
+      <div class="admin-panel-head">
+        <h2>{{ icon('layers') }} Latest posts</h2>
+        <a class="admin-panel-link" href="{{ url_for('admin.posts') }}">Manage all {{ icon('arrow-right') }}</a>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table admin-table--compact">
+          <thead>
+            <tr>
+              <th scope="col">Post</th>
+              <th scope="col">Author</th>
+              <th scope="col">Status</th>
+              <th scope="col">Reach</th>
+              <th scope="col">Updated</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for post in recent_posts %}
+              <tr>
+                <td>
+                  <div class="admin-title-cell">
+                    <a class="admin-title-link" href="{{ url_for('admin.edit_post', post_id=post.id) }}">{{ post.title }}</a>
+                    <span class="admin-mono-sub">/posts/{{ post.slug }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="admin-user-inline">{{ avatar(post.author, 'xs') }} <span>{{ post.author.display_name }}</span></span>
+                </td>
+                <td>
+                  <span class="badge {{ 'badge--live' if post.published else 'badge--draft' }}">
+                    <span class="badge-dot"></span>{{ 'Published' if post.published else 'Draft' }}
+                  </span>
+                </td>
+                <td>
+                  <span class="admin-inline-stats">
+                    <span title="Views">{{ icon('eye') }} {{ post.views }}</span>
+                    <span title="Comments">{{ icon('message') }} {{ post.comments_count }}</span>
+                  </span>
+                </td>
+                <td><span class="admin-date">{{ post.updated_at.strftime('%b %d, %Y') }}</span></td>
+                <td>
+                  <div class="admin-actions">
+                    <a class="admin-btn admin-btn--xs" href="{{ url_for('admin.preview_post', post_id=post.id) }}" title="Preview post">{{ icon('eye') }}</a>
+                    <a class="admin-btn admin-btn--xs" href="{{ url_for('admin.edit_post', post_id=post.id) }}" title="Edit post">{{ icon('pen') }}</a>
+                  </div>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6"><span class="admin-empty">No posts have been written yet.</span></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="admin-stack">
+      <section class="admin-panel">
+        <div class="admin-panel-head">
+          <h2>{{ icon('message') }} Recent comments</h2>
+          <a class="admin-panel-link" href="{{ url_for('admin.comments') }}">All comments {{ icon('arrow-right') }}</a>
+        </div>
+        <div class="admin-panel-body admin-feed">
+          {% for comment in recent_comments %}
+            <article class="admin-feed-item">
+              {{ avatar(comment.author, 'sm') }}
+              <div class="admin-feed-copy">
+                <div class="admin-feed-top">
+                  <a href="{{ url_for('admin.edit_comment', comment_id=comment.id) }}">{{ comment.author.display_name }}</a>
+                  <span class="admin-muted">on</span>
+                  <a href="{{ url_for('admin.preview_post', post_id=comment.post_id) }}">{{ comment.post.title|truncate(36) }}</a>
+                </div>
+                <p class="admin-feed-body">{{ comment.body|truncate(112) }}</p>
+                <time class="admin-feed-time" datetime="{{ comment.created_at|iso_utc }}">{{ comment.created_at.strftime('%b %d, %Y') }}</time>
+              </div>
+            </article>
+          {% else %}
+            <p class="admin-empty">No comments yet.</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="admin-panel">
+        <div class="admin-panel-head">
+          <h2>{{ icon('bolt') }} Most read</h2>
+        </div>
+        <div class="admin-panel-body">
+          <ol class="admin-rank-list">
+            {% for post in top_posts %}
+              <li>
+                <a href="{{ url_for('admin.edit_post', post_id=post.id) }}">{{ post.title }}</a>
+                <span class="admin-rank-meta">{{ icon('eye') }} {{ post.views }}</span>
+              </li>
+            {% else %}
+              <li class="admin-empty">No posts yet.</li>
+            {% endfor %}
+          </ol>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% from "partials/macros.html" import icon with context %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#05070f">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Control Room — NEXLOG{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin-body {% block body_class %}{% endblock %}">
+  <div class="site-bg" aria-hidden="true">
+    <div class="bg-aurora bg-aurora--one"></div>
+    <div class="bg-aurora bg-aurora--two"></div>
+    <div class="bg-grid"></div>
+    <canvas id="bg-canvas"></canvas>
+    <div class="bg-scan"></div>
+    <div class="bg-vignette"></div>
+  </div>
+
+  <header class="admin-topbar">
+    <div class="admin-topbar-inner">
+      <a class="admin-brand" href="{{ url_for('admin.dashboard') if admin_authed else url_for('admin.login') }}" aria-label="NEXLOG control room">
+        <span class="brand-mark" aria-hidden="true">{{ icon('code') }}</span>
+        <span class="brand-word">NEX<span>LOG</span></span>
+        <span class="admin-brand-tag">// control</span>
+      </a>
+
+      {% if admin_authed %}
+        {% set ep = request.endpoint or '' %}
+        <nav class="admin-nav" aria-label="Control room navigation">
+          <a class="{{ 'is-active' if ep == 'admin.dashboard' }}" href="{{ url_for('admin.dashboard') }}">{{ icon('grid') }} Overview</a>
+          <a class="{{ 'is-active' if ep in ['admin.posts', 'admin.create_post', 'admin.edit_post'] }}" href="{{ url_for('admin.posts') }}">{{ icon('layers') }} Posts</a>
+          <a class="{{ 'is-active' if ep in ['admin.comments', 'admin.edit_comment'] }}" href="{{ url_for('admin.comments') }}">{{ icon('message') }} Comments</a>
+          <a class="{{ 'is-active' if ep in ['admin.users', 'admin.create_user', 'admin.edit_user'] }}" href="{{ url_for('admin.users') }}">{{ icon('user') }} Users</a>
+        </nav>
+        <div class="admin-top-actions">
+          <span class="admin-root-badge"><span class="live-dot"></span> ROOT</span>
+          <a class="admin-icon-link" href="{{ url_for('pages.home') }}" target="_blank" rel="noopener" title="Open the public site">{{ icon('external') }}<span class="admin-action-label">View site</span></a>
+          <form class="admin-logout-form" method="post" action="{{ url_for('admin.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="admin-icon-link" type="submit" title="Lock the control room">{{ icon('logout') }}<span class="admin-action-label">Lock</span></button>
+          </form>
+        </div>
+      {% else %}
+        <span class="admin-root-badge admin-root-badge--muted"><span class="live-dot live-dot--amber"></span> RESTRICTED</span>
+      {% endif %}
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="admin-flash-stack" role="status">
+        {% for category, message in messages %}
+          <div class="admin-flash admin-flash--{{ category }}" data-admin-flash>
+            <span class="admin-flash-icon" aria-hidden="true">{{ icon('check') if category == 'success' else icon('alert') if category == 'error' else icon('info') }}</span>
+            <span class="admin-flash-text">{{ message }}</span>
+            <button class="admin-flash-close" type="button" data-dismiss-flash aria-label="Dismiss notification">{{ icon('x') }}</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main id="main-content" class="admin-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <dialog class="admin-confirm-dialog" id="admin-confirm" aria-labelledby="admin-confirm-title">
+    <form method="dialog" class="admin-confirm-card">
+      <span class="admin-confirm-icon" aria-hidden="true">{{ icon('alert') }}</span>
+      <h2 id="admin-confirm-title">Are you sure?</h2>
+      <p data-confirm-message>This action can't be undone.</p>
+      <div class="admin-confirm-actions">
+        <button type="submit" value="cancel" class="admin-btn">Cancel</button>
+        <button type="submit" value="confirm" class="admin-btn admin-btn--danger" data-confirm-ok>Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="{{ url_for('static', filename='js/background.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

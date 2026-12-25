@@ -1,0 +1,62 @@
+{% extends "admin/base.html" %}
+{% from "partials/macros.html" import icon with context %}
+
+{% block title %}Restricted Access — NEXLOG{% endblock %}
+{% block body_class %}admin-body--auth{% endblock %}
+
+{% block content %}
+<section class="admin-login-wrap">
+  <div class="admin-login-card">
+    <span class="admin-login-icon" aria-hidden="true">{{ icon('shield') }}</span>
+    <span class="section-kicker">// RESTRICTED CONTROL ROOM</span>
+    <h1>Operator access</h1>
+    <p class="admin-login-lead">This console has full override over every account, post and comment on the network. Enter your operator credentials to continue.</p>
+
+    {% if locked %}
+      <div class="admin-locked" role="alert">
+        <span class="admin-locked-icon" aria-hidden="true">{{ icon('lock') }}</span>
+        <div>
+          <strong>Console locked</strong>
+          <p>Set <code>ADMIN_PASSWORD</code> in the deployment environment, then redeploy to enable operator access.</p>
+        </div>
+      </div>
+    {% else %}
+      {% if errors.get('form') %}
+        <div class="form-alert" role="alert">{{ icon('alert') }} <span>{{ errors.get('form') }}</span></div>
+      {% endif %}
+
+      <form class="admin-form" method="post" action="{{ url_for('admin.login') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="field-group">
+          <label for="admin-username">Operator username</label>
+          <div class="input-icon">
+            <span class="input-icon-lead">{{ icon('user') }}</span>
+            <input id="admin-username" name="username" type="text" class="input" value="{{ username_value }}" placeholder="Operator username" autocomplete="username" maxlength="64" required autofocus>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="label-row">
+            <label for="admin-password">Access password</label>
+            <span class="field-hint">Private key</span>
+          </div>
+          <div class="input-icon input-icon--action">
+            <span class="input-icon-lead">{{ icon('lock') }}</span>
+            <input id="admin-password" name="password" type="password" class="input" placeholder="Enter access password" autocomplete="current-password" maxlength="256" required data-password-input>
+            <button type="button" class="password-toggle" data-toggle-password aria-label="Show password" title="Show password">{{ icon('eye') }}</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-lg btn-block" type="submit">{{ icon('bolt') }} Unlock control room</button>
+      </form>
+
+      <div class="admin-login-foot">
+        <span>{{ icon('shield') }} Session closes automatically after 8 hours · Not indexed</span>
+      </div>
+    {% endif %}
+
+    <a class="admin-back-link" href="{{ url_for('pages.home') }}">{{ icon('chevron-left') }} Return to NEXLOG</a>
+  </div>
+</section>
+{% endblock %}

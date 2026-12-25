@@ -141,6 +141,23 @@ Validation rules: title `3–140` chars, content `20–30000` chars, excerpt ≤
 
 ---
 
+## Hidden control room
+
+NEXLOG ships with a private operator console at `/ops-23/` that has full override over every post, comment and writer account. It is deliberately **not linked anywhere in the public UI**.
+
+- **Open it**: on any public page, press `2` then `3` (within 1.5 seconds, outside form fields). You can also visit `/ops-23/` directly. There is no visible button, menu entry or mention in the public markup.
+- **Unlock it**: credentials come from environment variables, separate from normal writer accounts — `ADMIN_USERNAME` (default `admin`) and `ADMIN_PASSWORD`. If `ADMIN_PASSWORD` is unset the console stays locked. Five bad attempts throttle the session for 5 minutes; unlocked sessions last 8 hours.
+- **What it can do**:
+  - **Overview** — totals for posts, drafts, accounts, comments, tags and reads, latest posts, recent comments and most-read posts.
+  - **Posts** — search/filter all posts and drafts, create posts as any author, edit every field (title, slug, excerpt, Markdown body, tags, cover, author), publish/unpublish with one click, preview drafts on the real article layout, and delete posts (comments cascade; orphan tags are cleaned up).
+  - **Comments** — search every comment by body, author or post title, edit the body, delete permanently.
+  - **Users** — search accounts, create writer accounts, edit profiles, reset passwords, and delete an account together with all posts and comments it authored (the last remaining account cannot be deleted).
+- **Hardening**: every state-changing form is CSRF-protected, all admin responses send `Cache-Control: no-store` and `X-Robots-Tag: noindex, nofollow, noarchive`, and destructive buttons ask for confirmation. The unlocked state is stored in the signed session, not in the database.
+
+Set both variables locally in `.env` and on Vercel (`vercel env add ADMIN_USERNAME production`, `vercel env add ADMIN_PASSWORD production`).
+
+---
+
 ## Security notes
 
 - **CSP**: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`. No inline `<script>` or inline event handlers exist in any template; all behaviour lives in `app/static/js/*.js`.
@@ -159,7 +176,7 @@ Validation rules: title `3–140` chars, content `20–30000` chars, excerpt ≤
 python -m pytest -q
 ```
 
-51 tests cover registration/login (forms + API), CSRF enforcement, post CRUD and ownership (`401`/`403`/`404`), draft privacy, validation of every field, Markdown sanitization + highlighting + table wrapper, comment CRUD and permissions, activity/stats shapes, every rendered page, CSP/security headers, error pages, static assets and the demo seed. Tests use an isolated temporary SQLite file per test.
+65 tests cover registration/login (forms + API), CSRF enforcement, post CRUD and ownership (`401`/`403`/`404`), draft privacy, validation of every field, Markdown sanitization + highlighting + table wrapper, comment CRUD and permissions, activity/stats shapes, every rendered page, CSP/security headers, error pages, static assets, the demo seed and the hidden control room (no public links, auth/throttle, post/comment/user management, cascade deletes, no-store/noindex headers). Tests use an isolated temporary SQLite file per test.
 
 ---
 

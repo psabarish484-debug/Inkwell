@@ -1,0 +1,95 @@
+{% extends "admin/base.html" %}
+{% from "partials/macros.html" import icon, avatar with context %}
+
+{% block title %}Users · Control Room — NEXLOG{% endblock %}
+
+{% block content %}
+<div class="admin-shell">
+  <header class="admin-page-head">
+    <div>
+      <span class="section-kicker">// ACCOUNT OVERRIDE</span>
+      <h1>Users</h1>
+      <p class="admin-page-lead">Every registered account. Edit profiles, reset passwords or remove an account and all of its content.</p>
+    </div>
+    <div class="admin-head-actions">
+      <a class="btn btn-primary btn-sm" href="{{ url_for('admin.create_user') }}">{{ icon('plus') }} New user</a>
+    </div>
+  </header>
+
+  <section class="admin-panel">
+    <div class="admin-toolbar">
+      <form class="admin-search" method="get" action="{{ url_for('admin.users') }}">
+        <span class="admin-search-icon" aria-hidden="true">{{ icon('search') }}</span>
+        <input class="input" type="search" name="q" value="{{ q }}" placeholder="Search username, name or email…" aria-label="Search users" maxlength="80">
+        <button class="admin-btn admin-btn--primary" type="submit">Search</button>
+        {% if q %}<a class="admin-btn" href="{{ url_for('admin.users') }}">Clear</a>{% endif %}
+      </form>
+      <span class="admin-toolbar-count mono">{{ total }} account{{ '' if total == 1 else 's' }}</span>
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col">Account</th>
+            <th scope="col">Email</th>
+            <th scope="col">Content</th>
+            <th scope="col">Joined</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+            <tr>
+              <td>
+                <span class="admin-user-cell">
+                  {{ avatar(user, 'sm') }}
+                  <span>
+                    <strong>{{ user.display_name }}</strong>
+                    <span class="admin-mono-sub">@{{ user.username }}</span>
+                  </span>
+                </span>
+              </td>
+              <td><span class="admin-email">{{ user.email }}</span></td>
+              <td>
+                <span class="admin-inline-stats">
+                  <span title="Posts">{{ icon('layers') }} {{ post_counts.get(user.id, 0) }} post{{ '' if post_counts.get(user.id, 0) == 1 else 's' }}</span>
+                  <span title="Comments">{{ icon('message') }} {{ comment_counts.get(user.id, 0) }} comment{{ '' if comment_counts.get(user.id, 0) == 1 else 's' }}</span>
+                </span>
+              </td>
+              <td><span class="admin-date">{{ user.created_at.strftime('%b %d, %Y') }}</span></td>
+              <td>
+                <div class="admin-actions">
+                  <a class="admin-btn admin-btn--xs" href="{{ url_for('admin.edit_user', user_id=user.id) }}">{{ icon('pen') }} Edit</a>
+                  <form method="post" action="{{ url_for('admin.delete_user', user_id=user.id) }}" data-confirm="Delete @{{ user.username }} and every post and comment they wrote? This cannot be undone." data-confirm-label="Delete account">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="admin-btn admin-btn--xs admin-btn--danger" type="submit" {% if total <= 1 %}disabled title="You can't delete the last account"{% endif %}>{{ icon('trash') }} Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="5"><span class="admin-empty">{% if q %}No accounts match “{{ q }}”.{% else %}No accounts have been created yet.{% endif %}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if pagination.pages > 1 or pagination.total %}
+      <div class="admin-pagination">
+        <span class="mono">Page {{ pagination.page }} of {{ pagination.pages or 1 }} · {{ pagination.total }} account{{ '' if pagination.total == 1 else 's' }}</span>
+        <div class="admin-pagination-links">
+          {% if pagination.has_prev %}
+            <a class="admin-btn" href="{{ url_for('admin.users', q=q or none, page=pagination.prev_num) }}">{{ icon('chevron-left') }} Previous</a>
+          {% endif %}
+          {% if pagination.has_next %}
+            <a class="admin-btn" href="{{ url_for('admin.users', q=q or none, page=pagination.next_num) }}">Next {{ icon('chevron-right') }}</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

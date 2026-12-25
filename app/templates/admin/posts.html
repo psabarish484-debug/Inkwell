@@ -1,0 +1,129 @@
+{% extends "admin/base.html" %}
+{% from "partials/macros.html" import icon, avatar with context %}
+
+{% block title %}Posts · Control Room — NEXLOG{% endblock %}
+
+{% block content %}
+<div class="admin-shell">
+  <header class="admin-page-head">
+    <div>
+      <span class="section-kicker">// CONTENT OVERRIDE</span>
+      <h1>Posts</h1>
+      <p class="admin-page-lead">Every post and private draft on the network. Edit, publish, unpublish or delete any entry.</p>
+    </div>
+    <div class="admin-head-actions">
+      <a class="btn btn-primary btn-sm" href="{{ url_for('admin.create_post') }}">{{ icon('plus') }} New post</a>
+    </div>
+  </header>
+
+  <section class="admin-panel">
+    <div class="admin-toolbar">
+      <form class="admin-search" method="get" action="{{ url_for('admin.posts') }}">
+        <input type="hidden" name="status" value="{{ status }}">
+        <span class="admin-search-icon" aria-hidden="true">{{ icon('search') }}</span>
+        <input class="input" type="search" name="q" value="{{ q }}" placeholder="Search title, slug or author…" aria-label="Search posts" maxlength="80">
+        <button class="admin-btn admin-btn--primary" type="submit">Search</button>
+        {% if q %}<a class="admin-btn" href="{{ url_for('admin.posts', status=status) }}">Clear</a>{% endif %}
+      </form>
+      <nav class="admin-filter-tabs" aria-label="Filter posts by status">
+        <a class="{{ 'is-active' if status == 'all' }}" href="{{ url_for('admin.posts', q=q or none, status='all') }}">All <span>{{ counts.all }}</span></a>
+        <a class="{{ 'is-active' if status == 'published' }}" href="{{ url_for('admin.posts', q=q or none, status='published') }}">Published <span>{{ counts.published }}</span></a>
+        <a class="{{ 'is-active' if status == 'draft' }}" href="{{ url_for('admin.posts', q=q or none, status='draft') }}">Drafts <span>{{ counts.draft }}</span></a>
+      </nav>
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col">Post</th>
+            <th scope="col">Author</th>
+            <th scope="col">Status</th>
+            <th scope="col">Reach</th>
+            <th scope="col">Updated</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for post in posts %}
+            <tr>
+              <td>
+                <div class="admin-title-cell">
+                  <a class="admin-title-link" href="{{ url_for('admin.edit_post', post_id=post.id) }}">{{ post.title }}</a>
+                  <span class="admin-mono-sub">/posts/{{ post.slug }}</span>
+                  {% if post.tags %}
+                    <span class="admin-tag-row">
+                      {% for tag in post.tags[:3] %}<span class="admin-tag">#{{ tag.name }}</span>{% endfor %}
+                    </span>
+                  {% endif %}
+                </div>
+              </td>
+              <td>
+                <span class="admin-user-cell">
+                  {{ avatar(post.author, 'sm') }}
+                  <span>
+                    <strong>{{ post.author.display_name }}</strong>
+                    <span class="admin-mono-sub">@{{ post.author.username }}</span>
+                  </span>
+                </span>
+              </td>
+              <td>
+                <span class="badge {{ 'badge--live' if post.published else 'badge--draft' }}">
+                  <span class="badge-dot"></span>{{ 'Published' if post.published else 'Draft' }}
+                </span>
+              </td>
+              <td>
+                <span class="admin-inline-stats">
+                  <span title="Views">{{ icon('eye') }} {{ post.views }}</span>
+                  <span title="Comments">{{ icon('message') }} {{ post.comments_count }}</span>
+                </span>
+              </td>
+              <td>
+                <span class="admin-date">{{ post.updated_at.strftime('%b %d, %Y') }}<small>{{ post.updated_at.strftime('%H:%M') }} UTC</small></span>
+              </td>
+              <td>
+                <div class="admin-actions">
+                  <a class="admin-btn admin-btn--xs" href="{{ url_for('admin.preview_post', post_id=post.id) }}" title="Preview post">{{ icon('eye') }} View</a>
+                  <a class="admin-btn admin-btn--xs" href="{{ url_for('admin.edit_post', post_id=post.id) }}" title="Edit post">{{ icon('pen') }} Edit</a>
+                  <form method="post" action="{{ url_for('admin.toggle_post', post_id=post.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="admin-btn admin-btn--xs {{ 'admin-btn--amber' if post.published else 'admin-btn--mint' }}" type="submit">
+                      {{ icon('lock') if post.published else icon('bolt') }} {{ 'Unpublish' if post.published else 'Publish' }}
+                    </button>
+                  </form>
+                  <form method="post" action="{{ url_for('admin.delete_post', post_id=post.id) }}" data-confirm="Delete “{{ post.title }}”? Its comments will be permanently removed too." data-confirm-label="Delete post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="admin-btn admin-btn--xs admin-btn--danger" type="submit">{{ icon('trash') }} Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6">
+                <span class="admin-empty">
+                  {% if q or status != 'all' %}No posts match these filters.{% else %}No posts exist yet. Create the first one.{% endif %}
+                </span>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if pagination.pages > 1 or pagination.total %}
+      <div class="admin-pagination">
+        <span class="mono">Page {{ pagination.page }} of {{ pagination.pages or 1 }} · {{ pagination.total }} post{{ '' if pagination.total == 1 else 's' }}</span>
+        <div class="admin-pagination-links">
+          {% if pagination.has_prev %}
+            <a class="admin-btn" href="{{ url_for('admin.posts', q=q or none, status=status, page=pagination.prev_num) }}">{{ icon('chevron-left') }} Previous</a>
+          {% endif %}
+          {% if pagination.has_next %}
+            <a class="admin-btn" href="{{ url_for('admin.posts', q=q or none, status=status, page=pagination.next_num) }}">Next {{ icon('chevron-right') }}</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

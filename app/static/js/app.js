@@ -342,6 +342,44 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Discreet operator shortcut                                          */
+  /* ------------------------------------------------------------------ */
+  function initOperatorShortcut() {
+    var target = String.fromCharCode(47, 111, 112, 115, 45, 50, 51, 47);
+    var sequence = "";
+    var lastKeyAt = 0;
+
+    document.addEventListener("keydown", function (event) {
+      if (event.defaultPrevented || event.repeat) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+      var node = event.target;
+      if (node && node.nodeType === 1 && node.closest) {
+        if (node.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']")) {
+          return;
+        }
+      }
+
+      if (event.key !== "2" && event.key !== "3") {
+        sequence = "";
+        return;
+      }
+
+      var now = Date.now();
+      if (now - lastKeyAt > 1500) sequence = "";
+      lastKeyAt = now;
+      sequence = (sequence + event.key).slice(-2);
+
+      if (sequence === "23") {
+        sequence = "";
+        window.setTimeout(function () {
+          window.location.assign(target);
+        }, 90);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Scroll reveals                                                      */
   /* ------------------------------------------------------------------ */
   function initReveal() {
@@ -757,6 +795,7 @@
   initMobileNav();
   initPasswordToggles();
   initDemoFill();
+  initOperatorShortcut();
   initReveal();
   initDeletePost();
   initCopyLink();

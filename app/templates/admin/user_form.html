@@ -1,0 +1,146 @@
+{% extends "admin/base.html" %}
+{% from "partials/macros.html" import icon, avatar with context %}
+
+{% block title %}{{ 'Edit user' if user else 'New user' }} · Control Room — NEXLOG{% endblock %}
+
+{% block content %}
+<div class="admin-shell admin-shell--narrow">
+  <header class="admin-page-head">
+    <div>
+      <span class="section-kicker">{{ '// ACCOUNT OVERRIDE' if user else '// NEW ACCOUNT' }}</span>
+      <h1>{{ 'Edit user' if user else 'New user' }}</h1>
+      <p class="admin-page-lead">
+        {% if user %}
+          Editing <span class="mono">@{{ user.username }}</span>. Leave the password blank to keep the current one.
+        {% else %}
+          Create a standard NEXLOG writer account. You can sign in as this user on the public site.
+        {% endif %}
+      </p>
+    </div>
+    <div class="admin-head-actions">
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.users') }}">{{ icon('chevron-left') }} Back to users</a>
+    </div>
+  </header>
+
+  {% if errors.get('form') %}
+    <div class="form-alert" role="alert">{{ icon('alert') }} <span>{{ errors.get('form') }}</span></div>
+  {% endif %}
+
+  <div class="admin-grid admin-grid--edit">
+    <form class="admin-panel" method="post" action="{{ url_for('admin.edit_user', user_id=user.id) if user else url_for('admin.create_user') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="admin-panel-head">
+        <h2>{{ icon('user') }} Account details</h2>
+      </div>
+      <div class="admin-panel-body">
+        <div class="field-grid">
+          <div class="field-group">
+            <div class="label-row">
+              <label for="user-username">Username</label>
+              <span class="field-hint">3–24 · letters, numbers, _</span>
+            </div>
+            <input id="user-username" name="username" type="text" class="input {% if errors.get('username') %}is-invalid{% endif %}" value="{{ form_data.username }}" maxlength="24" autocomplete="off" required>
+            {% if errors.get('username') %}<p class="field-error is-visible">{{ errors.get('username') }}</p>{% endif %}
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="user-display">Display name</label>
+              <span class="field-hint">Up to 60 chars</span>
+            </div>
+            <input id="user-display" name="display_name" type="text" class="input {% if errors.get('display_name') %}is-invalid{% endif %}" value="{{ form_data.display_name }}" maxlength="60" placeholder="Defaults to username">
+            {% if errors.get('display_name') %}<p class="field-error is-visible">{{ errors.get('display_name') }}</p>{% endif %}
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="label-row">
+            <label for="user-email">Email</label>
+            <span class="field-hint">Used for sign-in</span>
+          </div>
+          <input id="user-email" name="email" type="email" class="input {% if errors.get('email') %}is-invalid{% endif %}" value="{{ form_data.email }}" maxlength="255" autocomplete="off" required>
+          {% if errors.get('email') %}<p class="field-error is-visible">{{ errors.get('email') }}</p>{% endif %}
+        </div>
+
+        <div class="field-group">
+          <div class="label-row">
+            <label for="user-bio">Bio</label>
+            <span class="field-hint">Up to 280 chars</span>
+          </div>
+          <textarea id="user-bio" name="bio" class="input {% if errors.get('bio') %}is-invalid{% endif %}" rows="3" maxlength="280" placeholder="A short note shown on their profile…">{{ form_data.bio }}</textarea>
+          {% if errors.get('bio') %}<p class="field-error is-visible">{{ errors.get('bio') }}</p>{% endif %}
+        </div>
+
+        <div class="field-group">
+          <div class="label-row">
+            <label for="user-password">{{ 'Reset password' if user else 'Password' }}</label>
+            <span class="field-hint">{{ 'Optional · min 8 chars' if user else 'Min 8 chars' }}</span>
+          </div>
+          <div class="input-icon input-icon--action">
+            <span class="input-icon-lead">{{ icon('lock') }}</span>
+            <input id="user-password" name="password" type="password" class="input {% if errors.get('password') %}is-invalid{% endif %}" placeholder="{{ 'Leave blank to keep current password' if user else 'Choose a strong password' }}" autocomplete="new-password" maxlength="128" {% if not user %}required{% endif %}>
+            <button type="button" class="password-toggle" data-toggle-password aria-label="Show password" title="Show password">{{ icon('eye') }}</button>
+          </div>
+          {% if errors.get('password') %}<p class="field-error is-visible">{{ errors.get('password') }}</p>{% endif %}
+        </div>
+
+        <div class="admin-form-actions admin-form-actions--row">
+          <button class="btn btn-primary" type="submit">{{ icon('save') }} {{ 'Save account' if user else 'Create account' }}</button>
+          <a class="btn btn-ghost" href="{{ url_for('admin.users') }}">Cancel</a>
+        </div>
+      </div>
+    </form>
+
+    <aside class="admin-stack">
+      {% if user %}
+        <section class="admin-panel">
+          <div class="admin-panel-head">
+            <h2>{{ icon('user') }} Overview</h2>
+          </div>
+          <div class="admin-panel-body">
+            <div class="admin-author-card">
+              {{ avatar(user, 'md') }}
+              <div>
+                <strong>{{ user.display_name }}</strong>
+                <span class="admin-mono-sub">@{{ user.username }}</span>
+              </div>
+            </div>
+            <dl class="admin-meta-list">
+              <div><dt>Posts</dt><dd>{{ user.posts|length }}</dd></div>
+              <div><dt>Comments</dt><dd>{{ user.comments|length }}</dd></div>
+              <div><dt>Joined</dt><dd>{{ user.created_at.strftime('%b %d, %Y') }}</dd></div>
+              <div><dt>Profile</dt><dd><a href="{{ url_for('pages.profile', username=user.username) }}" target="_blank" rel="noopener">View public profile {{ icon('external') }}</a></dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="admin-panel admin-danger-panel">
+          <div class="admin-panel-head">
+            <h2>{{ icon('alert') }} Danger zone</h2>
+          </div>
+          <div class="admin-panel-body">
+            <p class="admin-form-note">Deleting this account also erases every post and comment written by <strong>@{{ user.username }}</strong>. This cannot be undone.</p>
+            <form method="post" action="{{ url_for('admin.delete_user', user_id=user.id) }}" data-confirm="Delete @{{ user.username }} and every post and comment they wrote? This cannot be undone." data-confirm-label="Delete account">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="admin-btn admin-btn--danger admin-btn--block" type="submit">{{ icon('trash') }} Delete account</button>
+            </form>
+          </div>
+        </section>
+      {% else %}
+        <section class="admin-panel">
+          <div class="admin-panel-head">
+            <h2>{{ icon('info') }} Notes</h2>
+          </div>
+          <div class="admin-panel-body">
+            <ul class="admin-tip-list">
+              <li>Passwords are stored as salted scrypt hashes.</li>
+              <li>New users can immediately sign in on the public site.</li>
+              <li>Admin console access uses separate environment credentials, not this account.</li>
+            </ul>
+          </div>
+        </section>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

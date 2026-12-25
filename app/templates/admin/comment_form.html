@@ -1,0 +1,82 @@
+{% extends "admin/base.html" %}
+{% from "partials/macros.html" import icon, avatar with context %}
+
+{% block title %}Edit comment · Control Room — NEXLOG{% endblock %}
+
+{% block content %}
+<div class="admin-shell admin-shell--narrow">
+  <header class="admin-page-head">
+    <div>
+      <span class="section-kicker">// COMMENT OVERRIDE</span>
+      <h1>Edit comment</h1>
+      <p class="admin-page-lead">Change the wording of this comment. It will be marked as edited on the public post.</p>
+    </div>
+    <div class="admin-head-actions">
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.preview_post', post_id=comment.post_id) }}">{{ icon('eye') }} View post</a>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.comments') }}">{{ icon('chevron-left') }} Back to comments</a>
+    </div>
+  </header>
+
+  <div class="admin-grid admin-grid--edit">
+    <form class="admin-panel" method="post" action="{{ url_for('admin.edit_comment', comment_id=comment.id) }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="admin-panel-head">
+        <h2>{{ icon('message') }} Comment #{{ comment.id }}</h2>
+        {% if comment.edited %}<span class="admin-tag admin-tag--amber">edited</span>{% endif %}
+      </div>
+      <div class="admin-panel-body">
+        {% if error %}
+          <div class="form-alert" role="alert">{{ icon('alert') }} <span>{{ error }}</span></div>
+        {% endif %}
+        <div class="field-group">
+          <div class="label-row">
+            <label for="comment-body">Body</label>
+            <span class="field-hint">1–2,000 characters</span>
+          </div>
+          <textarea id="comment-body" name="body" class="input {% if error %}is-invalid{% endif %}" rows="10" maxlength="2000" required>{{ body }}</textarea>
+        </div>
+        <div class="admin-form-actions admin-form-actions--row">
+          <button class="btn btn-primary" type="submit">{{ icon('save') }} Save comment</button>
+          <a class="btn btn-ghost" href="{{ url_for('admin.comments') }}">Cancel</a>
+        </div>
+      </div>
+    </form>
+
+    <aside class="admin-stack">
+      <section class="admin-panel">
+        <div class="admin-panel-head">
+          <h2>{{ icon('user') }} Details</h2>
+        </div>
+        <div class="admin-panel-body">
+          <div class="admin-author-card">
+            {{ avatar(comment.author, 'md') }}
+            <div>
+              <strong>{{ comment.author.display_name }}</strong>
+              <span class="admin-mono-sub">@{{ comment.author.username }}</span>
+            </div>
+          </div>
+          <dl class="admin-meta-list">
+            <div><dt>Post</dt><dd><a href="{{ url_for('admin.preview_post', post_id=comment.post_id) }}">{{ comment.post.title|truncate(34) }}</a></dd></div>
+            <div><dt>Posted</dt><dd>{{ comment.created_at.strftime('%b %d, %Y · %H:%M') }} UTC</dd></div>
+            <div><dt>Updated</dt><dd>{{ comment.updated_at.strftime('%b %d, %Y · %H:%M') }} UTC</dd></div>
+            <div><dt>Edited</dt><dd>{{ 'Yes' if comment.edited else 'No' }}</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="admin-panel admin-danger-panel">
+        <div class="admin-panel-head">
+          <h2>{{ icon('alert') }} Danger zone</h2>
+        </div>
+        <div class="admin-panel-body">
+          <p class="admin-form-note">Deleting a comment is permanent and cannot be undone.</p>
+          <form method="post" action="{{ url_for('admin.delete_comment', comment_id=comment.id) }}" data-confirm="Delete this comment by @{{ comment.author.username }}? This can't be undone." data-confirm-label="Delete comment">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="admin-btn admin-btn--danger admin-btn--block" type="submit">{{ icon('trash') }} Delete comment</button>
+          </form>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}

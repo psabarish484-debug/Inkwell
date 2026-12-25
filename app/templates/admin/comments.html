@@ -1,0 +1,99 @@
+{% extends "admin/base.html" %}
+{% from "partials/macros.html" import icon, avatar with context %}
+
+{% block title %}Comments · Control Room — NEXLOG{% endblock %}
+
+{% block content %}
+<div class="admin-shell">
+  <header class="admin-page-head">
+    <div>
+      <span class="section-kicker">// DISCUSSION OVERRIDE</span>
+      <h1>Comments</h1>
+      <p class="admin-page-lead">Moderate every comment on the network. Edit wording or remove a comment permanently.</p>
+    </div>
+  </header>
+
+  <section class="admin-panel">
+    <div class="admin-toolbar">
+      <form class="admin-search" method="get" action="{{ url_for('admin.comments') }}">
+        <span class="admin-search-icon" aria-hidden="true">{{ icon('search') }}</span>
+        <input class="input" type="search" name="q" value="{{ q }}" placeholder="Search comment, author or post…" aria-label="Search comments" maxlength="80">
+        <button class="admin-btn admin-btn--primary" type="submit">Search</button>
+        {% if q %}<a class="admin-btn" href="{{ url_for('admin.comments') }}">Clear</a>{% endif %}
+      </form>
+      <span class="admin-toolbar-count mono">{{ total }} comment{{ '' if total == 1 else 's' }}</span>
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col">Comment</th>
+            <th scope="col">Author</th>
+            <th scope="col">On post</th>
+            <th scope="col">Posted</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for comment in comments %}
+            <tr>
+              <td>
+                <div class="admin-comment-cell">
+                  <p class="admin-comment-body">{{ comment.body|truncate(150) }}</p>
+                  {% if comment.edited %}<span class="admin-tag admin-tag--amber">edited</span>{% endif %}
+                </div>
+              </td>
+              <td>
+                <span class="admin-user-cell">
+                  {{ avatar(comment.author, 'sm') }}
+                  <span>
+                    <strong>{{ comment.author.display_name }}</strong>
+                    <span class="admin-mono-sub">@{{ comment.author.username }}</span>
+                  </span>
+                </span>
+              </td>
+              <td>
+                <div class="admin-title-cell">
+                  <a class="admin-title-link admin-title-link--sm" href="{{ url_for('admin.preview_post', post_id=comment.post_id) }}">{{ comment.post.title|truncate(48) }}</a>
+                  <span class="badge {{ 'badge--live' if comment.post.published else 'badge--draft' }}">{{ 'Published' if comment.post.published else 'Draft' }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="admin-date">{{ comment.created_at.strftime('%b %d, %Y') }}<small>{{ comment.created_at.strftime('%H:%M') }} UTC</small></span>
+              </td>
+              <td>
+                <div class="admin-actions">
+                  <a class="admin-btn admin-btn--xs" href="{{ url_for('admin.edit_comment', comment_id=comment.id) }}">{{ icon('pen') }} Edit</a>
+                  <form method="post" action="{{ url_for('admin.delete_comment', comment_id=comment.id) }}" data-confirm="Delete this comment by @{{ comment.author.username }}? This can't be undone." data-confirm-label="Delete comment">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="admin-btn admin-btn--xs admin-btn--danger" type="submit">{{ icon('trash') }} Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="5"><span class="admin-empty">{% if q %}No comments match “{{ q }}”.{% else %}No comments have been posted yet.{% endif %}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if pagination.pages > 1 or pagination.total %}
+      <div class="admin-pagination">
+        <span class="mono">Page {{ pagination.page }} of {{ pagination.pages or 1 }} · {{ pagination.total }} comment{{ '' if pagination.total == 1 else 's' }}</span>
+        <div class="admin-pagination-links">
+          {% if pagination.has_prev %}
+            <a class="admin-btn" href="{{ url_for('admin.comments', q=q or none, page=pagination.prev_num) }}">{{ icon('chevron-left') }} Previous</a>
+          {% endif %}
+          {% if pagination.has_next %}
+            <a class="admin-btn" href="{{ url_for('admin.comments', q=q or none, page=pagination.next_num) }}">Next {{ icon('chevron-right') }}</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

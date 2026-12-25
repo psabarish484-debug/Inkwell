@@ -1,0 +1,168 @@
+{% extends "admin/base.html" %}
+{% from "partials/macros.html" import icon with context %}
+
+{% block title %}{{ 'Edit post' if post else 'New post' }} · Control Room — NEXLOG{% endblock %}
+
+{% block content %}
+<div class="admin-shell admin-shell--narrow">
+  <header class="admin-page-head">
+    <div>
+      <span class="section-kicker">{{ '// EDIT CONTENT' if post else '// NEW CONTENT' }}</span>
+      <h1>{{ 'Edit post' if post else 'New post' }}</h1>
+      <p class="admin-page-lead">
+        {% if post %}
+          Editing “{{ post.title }}” · public URL <span class="mono">/posts/{{ post.slug }}</span>
+        {% else %}
+          Write as any account on the network. Markdown is rendered safely on the public site.
+        {% endif %}
+      </p>
+    </div>
+    <div class="admin-head-actions">
+      {% if post %}
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.preview_post', post_id=post.id) }}">{{ icon('eye') }} Preview</a>
+      {% endif %}
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.posts') }}">{{ icon('chevron-left') }} Back to posts</a>
+    </div>
+  </header>
+
+  {% if errors.get('form') %}
+    <div class="form-alert" role="alert">{{ icon('alert') }} <span>{{ errors.get('form') }}</span></div>
+  {% endif %}
+
+  <div class="admin-editor">
+    <div class="admin-editor-grid">
+      <form id="post-form" class="admin-panel" method="post" action="{{ url_for('admin.edit_post', post_id=post.id) if post else url_for('admin.create_post') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="admin-panel-head">
+          <h2>{{ icon('pen') }} Content</h2>
+          <span class="admin-panel-meta mono">{{ form_data.content|length }} chars</span>
+        </div>
+        <div class="admin-panel-body">
+          <div class="field-group">
+            <div class="label-row">
+              <label for="post-title">Title</label>
+              <span class="field-hint">3–140 characters</span>
+            </div>
+            <input id="post-title" name="title" type="text" class="input {% if errors.get('title') %}is-invalid{% endif %}" value="{{ form_data.title }}" placeholder="A clear, specific headline" maxlength="140" required>
+            {% if errors.get('title') %}<p class="field-error is-visible">{{ errors.get('title') }}</p>{% endif %}
+          </div>
+
+          <div class="field-grid">
+            <div class="field-group">
+              <div class="label-row">
+                <label for="post-slug">URL slug</label>
+                <span class="field-hint">/posts/…</span>
+              </div>
+              <input id="post-slug" name="slug" type="text" class="input mono {% if errors.get('slug') %}is-invalid{% endif %}" value="{{ form_data.slug }}" placeholder="auto-generated-from-title" maxlength="140" autocomplete="off" spellcheck="false">
+              {% if errors.get('slug') %}<p class="field-error is-visible">{{ errors.get('slug') }}</p>{% endif %}
+            </div>
+
+            <div class="field-group">
+              <div class="label-row">
+                <label for="post-author">Author</label>
+                <span class="field-hint">Attribution</span>
+              </div>
+              <select id="post-author" name="author_id" class="input {% if errors.get('author_id') %}is-invalid{% endif %}" required>
+                {% for author in authors %}
+                  <option value="{{ author.id }}" {{ 'selected' if (form_data.author_id|string) == (author.id|string) }}>{{ author.display_name }} (@{{ author.username }})</option>
+                {% endfor %}
+              </select>
+              {% if errors.get('author_id') %}<p class="field-error is-visible">{{ errors.get('author_id') }}</p>{% endif %}
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="post-excerpt">Excerpt</label>
+              <span class="field-hint">Leave blank to auto-generate</span>
+            </div>
+            <textarea id="post-excerpt" name="excerpt" class="input {% if errors.get('excerpt') %}is-invalid{% endif %}" rows="2" maxlength="280" placeholder="One or two lines shown on cards and in search results…">{{ form_data.excerpt }}</textarea>
+            {% if errors.get('excerpt') %}<p class="field-error is-visible">{{ errors.get('excerpt') }}</p>{% endif %}
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="post-content">Body · Markdown</label>
+              <span class="field-hint">20–30,000 characters</span>
+            </div>
+            <textarea id="post-content" name="content" class="input admin-markdown-input {% if errors.get('content') %}is-invalid{% endif %}" rows="20" placeholder="Write in Markdown…&#10;&#10;## Section heading&#10;&#10;Your story, code blocks, lists, tables and quotes." required spellcheck="true">{{ form_data.content }}</textarea>
+            {% if errors.get('content') %}<p class="field-error is-visible">{{ errors.get('content') }}</p>{% endif %}
+          </div>
+
+          <div class="field-grid">
+            <div class="field-group">
+              <div class="label-row">
+                <label for="post-tags">Tags</label>
+                <span class="field-hint">Comma-separated · max 5</span>
+              </div>
+              <input id="post-tags" name="tags" type="text" class="input {% if errors.get('tags') %}is-invalid{% endif %}" value="{{ form_data.tags }}" placeholder="Python, Architecture, Backend" maxlength="200">
+              {% if errors.get('tags') %}<p class="field-error is-visible">{{ errors.get('tags') }}</p>{% endif %}
+            </div>
+
+            <div class="field-group">
+              <div class="label-row">
+                <label for="post-cover">Cover image</label>
+                <span class="field-hint">Optional</span>
+              </div>
+              <input id="post-cover" name="cover_image" type="text" class="input mono {% if errors.get('cover_image') %}is-invalid{% endif %}" value="{{ form_data.cover_image }}" placeholder="/static/img/covers/cover-01.svg" maxlength="500" autocomplete="off" spellcheck="false">
+              {% if errors.get('cover_image') %}<p class="field-error is-visible">{{ errors.get('cover_image') }}</p>{% endif %}
+              <span class="field-hint field-hint--block">Use an https:// image URL or a /static/ path. Leave blank for generated cover art.</span>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <aside class="admin-stack">
+        <section class="admin-panel">
+          <div class="admin-panel-head">
+            <h2>{{ icon('bolt') }} Publishing</h2>
+          </div>
+          <div class="admin-panel-body">
+            <label class="admin-switch-row" for="post-published">
+              <span>
+                <strong>Published</strong>
+                <small>Visible on the public feed and open for comments.</small>
+              </span>
+              <span class="admin-switch">
+                <input id="post-published" type="checkbox" name="published" value="1" form="post-form" {{ 'checked' if form_data.published }}>
+                <span class="admin-switch-track" aria-hidden="true"></span>
+              </span>
+            </label>
+
+            {% if post %}
+              <dl class="admin-meta-list">
+                <div><dt>Views</dt><dd>{{ post.views }}</dd></div>
+                <div><dt>Comments</dt><dd>{{ post.comments_count }}</dd></div>
+                <div><dt>Created</dt><dd>{{ post.created_at.strftime('%b %d, %Y') }}</dd></div>
+                <div><dt>Updated</dt><dd>{{ post.updated_at.strftime('%b %d, %Y') }}</dd></div>
+              </dl>
+            {% else %}
+              <p class="admin-form-note">New posts are attributed to the selected author and appear in the admin list immediately.</p>
+            {% endif %}
+
+            <div class="admin-form-actions">
+              <button class="btn btn-primary btn-block" type="submit" form="post-form">{{ icon('save') }} {{ 'Save changes' if post else 'Create post' }}</button>
+              <a class="btn btn-ghost btn-block" href="{{ url_for('admin.posts') }}">Cancel</a>
+            </div>
+          </div>
+        </section>
+
+        {% if post %}
+          <section class="admin-panel admin-danger-panel">
+            <div class="admin-panel-head">
+              <h2>{{ icon('alert') }} Danger zone</h2>
+            </div>
+            <div class="admin-panel-body">
+              <p class="admin-form-note">Deleting this post also removes its comments and cannot be undone.</p>
+              <form method="post" action="{{ url_for('admin.delete_post', post_id=post.id) }}" data-confirm="Delete “{{ post.title }}”? Its comments will be permanently removed too." data-confirm-label="Delete post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="admin-btn admin-btn--danger admin-btn--block" type="submit">{{ icon('trash') }} Delete this post</button>
+              </form>
+            </div>
+          </section>
+        {% endif %}
+      </aside>
+    </div>
+  </div>
+</div>
+{% endblock %}

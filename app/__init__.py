@@ -120,6 +120,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         except (TypeError, ValueError):
             return None
 
+    from .admin import admin_bp
     from .api import api_bp
     from .auth import auth_bp
     from .pages import pages_bp
@@ -127,6 +128,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.register_blueprint(pages_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(api_bp)
+    app.register_blueprint(admin_bp)
     app.jinja_env.filters["iso_utc"] = iso_utc
 
     @app.context_processor
@@ -162,6 +164,9 @@ def create_app(test_config: dict | None = None) -> Flask:
                 ),
                 400,
             )
+        if request.path.startswith("/ops-23"):
+            flash("Your admin security token expired. Please sign in again.", "error")
+            return redirect(url_for("admin.login"))
         flash("Your session expired. Please try again.", "error")
         return redirect(url_for("pages.home"))
 
@@ -219,6 +224,10 @@ def create_app(test_config: dict | None = None) -> Flask:
         )
         if request.path.startswith("/api/") or request.path == "/healthz":
             response.headers.setdefault("Cache-Control", "no-store")
+        if request.path.startswith("/ops-23"):
+            response.headers["Cache-Control"] = "no-store"
+            response.headers["Pragma"] = "no-cache"
+            response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
         return response
 
     # ------------------------------------------------------------------
